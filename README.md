@@ -11,7 +11,7 @@ O kit do Claude Code com que a equipa da WonderAds faz páginas e artigos em Wor
 
 ## 1 · Descarregar
 
-Em **[Releases](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/releases/latest)**, na secção **Assets**, descarregar o `flowzi-wonderads-kit-<versão>.zip`.
+Em **[Releases](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/releases/latest)**, na secção **Assets**, descarregar o `flowzi-wonderads-kit-<versão>.zip`. Fica na pasta de transferências do browser, que se chama **Transferências** ou **Downloads** conforme a língua do sistema (no Chrome, `Ctrl+J` / `Cmd+Shift+J` mostra-a).
 
 Extrair para a **pasta pessoal** (`C:\Users\<nome>` no Windows, a pasta com o vosso nome no Mac). Nunca no OneDrive nem no iCloud.
 
@@ -66,19 +66,19 @@ Extrair para a **pasta pessoal** (`C:\Users\<nome>` no Windows, a pasta com o vo
 
 ## Já tenho uma versão antiga
 
-**Se o `/actualizar` funcionar**, basta escrever no Claude:
+**Tentem sempre primeiro o `/actualizar`**: abrir no VS Code a pasta **que já têm**, escrever `claude` e, dentro do Claude:
 
 ```
 /actualizar
 ```
 
-Os clientes ficam como estão.
+Se disser «Kit actualizado», está feito: os clientes ficam como estão.
 
-**Se não funcionar** (versões de 30/10/2026 ou anteriores):
+**Se der erro** (por exemplo nas versões de 30/10/2026 ou anteriores), a versão nova fica numa pasta ao lado:
 
 1. Descarregar e extrair a versão nova **numa pasta ao lado**, com outro nome (por exemplo `kit-wonderads-novo`). Não apagar a antiga.
-2. Correr o instalador (passo 2) e, à pergunta **«Já tinha o kit noutra pasta?»**, responder `s` e **arrastar a pasta antiga** para a janela.
-3. Abrir a pasta nova no VS Code, `claude`, e `/cliente`: devem aparecer todos os clientes.
+2. Na pasta **nova**, correr o instalador (passo 2) e, à pergunta **«Já tinha o kit noutra pasta?»**, responder `s` e **arrastar a pasta antiga** para a janela.
+3. Abrir a pasta **nova** no VS Code, `claude`, e `/cliente`: devem aparecer todos os clientes. Daqui em diante trabalha-se na pasta nova.
 
 O instalador copia só o que é vosso: a pasta `clientes`, o cliente activo, a chave da Pixabay e as skills próprias de clientes. A pasta antiga não muda. Sem o instalador, dentro da pasta nova:
 
