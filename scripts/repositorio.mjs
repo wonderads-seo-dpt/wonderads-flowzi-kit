@@ -89,9 +89,19 @@ export async function descarregar(rel, destino, { tempo = 60000 } = {}) {
 }
 
 // No Windows e no Mac em português, as Transferências chamam-se Downloads no disco.
+// A pasta onde o browser guarda os ficheiros, seja qual for a língua do sistema ou o disco onde estiver.
 export function transferencias() {
   const casa = homedir();
-  for (const p of ['Downloads', 'Transferências']) if (existsSync(join(casa, p))) return join(casa, p);
+  if (process.platform === 'win32') {
+    const r = spawnSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders', '/v', '{374DE290-123F-4565-9164-39C4925E467B}'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+    const m = (r.stdout || '').match(/REG_(?:EXPAND_)?SZ\s+(.+)/);
+    const p = m ? m[1].trim().replace(/%([^%]+)%/g, (t, v) => process.env[v] ?? t) : '';
+    if (p && existsSync(p)) return p;
+  } else {
+    const r = spawnSync('xdg-user-dir', ['DOWNLOAD'], { encoding: 'utf8', timeout: 3000 });
+    if (r.status === 0 && r.stdout.trim() && r.stdout.trim() !== casa && existsSync(r.stdout.trim())) return r.stdout.trim();
+  }
+  for (const p of ['Downloads', 'Transferências', 'Transferencias', 'Descargas', 'Download', 'Téléchargements', 'Scaricati']) if (existsSync(join(casa, p))) return join(casa, p);
   mkdirSync(join(casa, 'Downloads'), { recursive: true });
   return join(casa, 'Downloads');
 }

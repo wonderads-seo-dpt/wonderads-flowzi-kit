@@ -8,7 +8,7 @@ A pasta de trabalho da WonderAds com o Claude Code. Fica no vosso computador par
 
 ## Primeira vez neste computador
 
-1. **Descarregar** o zip da última versão (GitHub da equipa, em Releases → Assets, ou o zip que a WonderAds enviou).
+1. **Descarregar** o zip da última versão (GitHub da equipa, em Releases → Assets, ou o zip que a WonderAds enviou). Fica na pasta de transferências do browser (Transferências ou Downloads, conforme a língua do sistema).
 2. **Extrair** para a pasta pessoal: `C:\Users\<nome>` no Windows, `~` no Mac. Nunca no OneDrive nem no iCloud.
 3. **Correr o instalador**, que vê o que falta e instala só isso (Git, Node.js, Claude Code e, se quiserem, o VS Code):
    - **Windows:** abrir o PowerShell, escrever `powershell -ExecutionPolicy Bypass -File ` (com o espaço no fim), arrastar para a janela o ficheiro `instalar\instalar-windows.ps1` e carregar em Enter.
@@ -16,14 +16,16 @@ A pasta de trabalho da WonderAds com o Claude Code. Fica no vosso computador par
 4. À pergunta «Já tinha o kit noutra pasta?», responder `n`. No fim, a verificação deve dizer «Tudo pronto».
 5. Abrir a pasta no VS Code (File → Open Folder), abrir um terminal (Terminal → New Terminal), escrever `claude` e depois `/comecar`.
 
-## Já tenho uma versão antiga (mesmo uma que não faz `/actualizar`)
+## Já tenho uma versão antiga
 
-Não se actualiza a pasta antiga: instala-se a nova **ao lado** e traz-se o vosso trabalho para lá.
+**Primeiro, tentar o `/actualizar`.** Abrir no VS Code a pasta **que já têm**, escrever `claude` e, dentro do Claude, `/actualizar`. Se disser «Kit actualizado», está feito: sair (`/exit`), voltar a entrar e confirmar com `/cliente`.
 
-1. Descarregar e extrair a versão nova para uma pasta **com outro nome** (por exemplo `kit-wonderads-novo`). Não apagar a antiga.
-2. Correr o instalador, como acima. À pergunta «Já tinha o kit noutra pasta?», responder `s` e arrastar a **pasta antiga** para a janela.
-3. Abrir a pasta nova no VS Code, `claude`, e `/cliente`: devem aparecer todos os clientes. As ligações continuam a funcionar.
-4. Quando estiver tudo bem, a pasta antiga pode apagar-se à mão.
+**Se der erro** (por exemplo «A assinatura não é da Flowzi» nas versões de 30/10/2026 ou anteriores), instala-se a nova **ao lado** e traz-se o vosso trabalho para lá:
+
+1. Descarregar o zip (fica na pasta de transferências do browser, que se chama Transferências ou Downloads conforme a língua do sistema) e extraí-lo para uma pasta **com outro nome** (por exemplo `kit-wonderads-novo`). Não apagar a antiga.
+2. Na pasta **nova**, correr o instalador, como acima. À pergunta «Já tinha o kit noutra pasta?», responder `s` e arrastar a **pasta antiga** para a janela.
+3. Abrir a pasta **nova** no VS Code, `claude`, e `/cliente`: devem aparecer todos os clientes. As ligações continuam a funcionar.
+4. Daqui em diante trabalha-se na pasta nova. Quando estiver tudo bem, a antiga pode apagar-se à mão.
 
 **O que passa da antiga para a nova** (é o que é vosso; o resto é do kit e vem novo no zip):
 

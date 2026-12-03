@@ -75,7 +75,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const dias = Number(c || 365);
     const dados = { nome: a, nivel: 'gestor', computador: b, emitido: new Date().toISOString().slice(0, 10), validade: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10) };
     const assinatura = sign(null, texto(dados), createPrivateKey(readFileSync(PRIVADA))).toString('base64');
-    const saida = join(homedir(), 'Downloads', `nivel-gestor-${a.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.json`);
+    const { transferencias } = await import('./repositorio.mjs');
+    const saida = join(transferencias(), `nivel-gestor-${a.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.json`);
     writeFileSync(saida, `${JSON.stringify({ dados, assinatura }, null, 2)}\n`);
     console.log(`\n  Credencial de gestor para ${a} (computador ${b}), válida até ${dados.validade}.\n  Ficheiro: ${saida}\n  Enviar à pessoa; ela instala com: node scripts/nivel.mjs --instalar <ficheiro>\n  Só funciona no computador com esse código.\n`);
   } else if (accao === '--instalar') {

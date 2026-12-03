@@ -61,11 +61,18 @@ h2 { font-family: var(--display); font-size: 1.35rem; margin: 0; line-height: 1.
 .pista { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .passo { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; min-width: 0; transition: border-color .2s, background .2s; }
 .passo.feito { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok-soft) 55%, var(--surface)); }
-.num { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-family: var(--display); font-weight: 700; font-size: 1.15rem; display: grid; place-items: center; grid-row: span 2; }
+.num { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-family: var(--display); font-weight: 700; font-size: 1.15rem; display: grid; place-items: center; grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+.passo > .cab, .passo > .onde, .passo > .conteudo { grid-column: 2; }
 .passo.feito .num { background: var(--ok); color: #fff; }
 .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-width: 0; }
 .cab h3 { margin: 0; font-family: var(--display); font-size: 1.12rem; line-height: 1.3; }
 .tempo { font-size: .78rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; white-space: nowrap; }
+.onde { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; border-radius: 8px; padding: 3px 10px; margin-top: 2px; }
+.onde svg { width: 14px; height: 14px; }
+.onde-nova { background: var(--accent-soft); color: var(--accent); }
+.onde-antiga { background: var(--warn-bg); color: var(--warn-fg); }
+.onde-neutra { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+@media (max-width: 520px) { .onde { grid-column: 1; } }
 .conteudo { display: grid; gap: 12px; min-width: 0; }
 .conteudo p { margin: 0; }
 .conteudo ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
@@ -99,7 +106,7 @@ details[open] summary { margin-bottom: 8px; }
 .fim { text-align: center; color: var(--muted); font-size: .88rem; }
 a { color: var(--accent); }
 button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 520px) { .passo { grid-template-columns: 1fr; } .num { grid-row: auto; width: 36px; height: 36px; font-size: 1rem; } }
+@media (max-width: 520px) { .passo { grid-template-columns: 1fr; } .num { grid-row: auto; width: 36px; height: 36px; font-size: 1rem; } .passo > .cab, .passo > .onde, .passo > .conteudo { grid-column: 1; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -144,7 +151,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   <section style="display:grid;gap:14px" id="extra-antiga" hidden>
     <h2>O que passa da pasta antiga para a nova</h2>
     <div class="cartao">
-      <p>O instalador (ou o comando do passo 3) copia só o que é vosso. O resto é do kit e vem novo no zip.</p>
+      <p>O instalador (ou o comando do passo 4) copia da pasta antiga para a nova só o que é vosso. O resto é do kit e vem novo no zip.</p>
       <table class="tabela">
         <tr><td><code class="c">clientes</code> (pasta inteira)</td><td>marcas, regras, páginas, artigos, cópias e a ligação de cada cliente</td></tr>
         <tr><td><code class="c">.cliente</code></td><td>o cliente com que estavam a trabalhar</td></tr>
@@ -166,11 +173,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
         <p>Os clientes não mudam.</p>
       </div>
       <div class="cartao">
-        <h3>Nível gestor</h3>
-        <p>Cada computador começa no nível equipa. Para pedir o nível gestor, correr isto no terminal e enviar o código a um gestor:</p>
-        <div class="term"><div class="topo"><span><i></i><i></i><i></i> Terminal</span><button type="button" class="copiar" data-copia="node scripts/nivel.mjs --identificador">Copiar</button></div><pre><b>$ </b>node scripts/nivel.mjs --identificador</pre></div>
-      </div>
-      <div class="cartao">
         <h3>Se algo correr mal</h3>
         <p>No Claude, escrever <code class="c">/comecar</code>. A verificação diz o que está mal e o que fazer, um problema de cada vez.</p>
       </div>
@@ -188,34 +190,60 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   const term = (onde, prompt, cmd, id = '') => `<div class="term"><div class="topo"><span><i></i><i></i><i></i> ${esc(onde)}</span><button type="button" class="copiar" data-copia="${esc(cmd)}" ${id ? `id="${id}-btn"` : ''}>${ICON_COPIAR}Copiar</button></div><pre${id ? ` id="${id}"` : ''}><b>${esc(prompt)} </b>${esc(cmd)}</pre></div>`;
   const se = (titulo, html) => `<details><summary>${titulo}</summary><div class="conteudo">${html}</div></details>`;
 
+  // Onde se está a trabalhar em cada passo: a etiqueta aparece no topo do cartão.
+  const ONDE = {
+    kit: { t: 'Pasta do kit', c: 'nova' },
+    nova: { t: 'Pasta NOVA (a que extraíram agora)', c: 'nova' },
+    antiga: { t: 'Pasta ANTIGA (a que já tinham)', c: 'antiga' },
+    transf: { t: 'Pasta de transferências do browser', c: 'neutra' },
+    net: { t: 'No browser', c: 'neutra' },
+  };
+  const TRANSF = (win) => win
+    ? 'a pasta onde o browser guarda os ficheiros: no Explorador, <strong>Transferências</strong> ou <strong>Downloads</strong>, conforme a língua do Windows (no Chrome, <kbd>Ctrl</kbd> + <kbd>J</kbd> e «Mostrar na pasta» abre-a directamente)'
+    : 'a pasta onde o browser guarda os ficheiros: no Finder, <strong>Transferências</strong> ou <strong>Downloads</strong>, conforme a língua do Mac (no Chrome, <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd> e «Mostrar no Finder» abre-a directamente)';
+
   const passos = (so, nova) => {
     const win = so === 'windows';
+    const pasta = nova ? 'kit' : 'nova';
     const L = [];
-    L.push({ t: 'Descarregar o kit', min: '2 min', h: `
+    if (!nova) L.push({ t: 'Tentar primeiro o /actualizar', min: '3 min', onde: 'antiga', h: `
+      <p>Pode ser que a vossa versão já se actualize sozinha. Abrir o <strong>VS Code</strong> → <strong>File → Open Folder</strong> → a pasta do kit <strong>que já tinham</strong>. Depois <strong>Terminal → New Terminal</strong>, escrever <code class="c">claude</code> e, dentro do Claude:</p>
+      ${term('Claude, na pasta antiga', '>', '/actualizar')}
+      <ul>
+        <li><strong>Disse «Kit actualizado»?</strong> Está feito: sair do Claude (<code class="c">/exit</code>), voltar a entrar e confirmar com <code class="c">/cliente</code>. <strong>Não é preciso fazer os passos seguintes.</strong></li>
+        <li><strong>Deu erro</strong> (por exemplo «A assinatura não é da Flowzi», «não encontrei nenhum zip» ou «/actualizar não existe»)? A versão é antiga demais. Seguir para o passo 2: a versão nova fica numa pasta ao lado e os clientes passam para lá.</li>
+      </ul>` });
+    L.push({ t: 'Descarregar o kit', min: '2 min', onde: 'net', h: `
       <p>Abrir a <a href="${REL}" target="_blank" rel="noopener">última versão do kit no GitHub</a> e, em <strong>Assets</strong>, descarregar o ficheiro <code class="c">…wonderads-kit-&lt;versão&gt;.zip</code>. Também serve o zip que a WonderAds vos enviou.</p>
-      ${nova ? '' : '<div class="aviso"><strong>Não apaguem nem substituam a pasta antiga.</strong> A nova fica ao lado; a antiga é a vossa cópia de segurança.</div>'}
+      <p>O zip fica em ${TRANSF(win)}.</p>
+      ${nova ? '' : '<div class="aviso"><strong>Não apaguem nem substituam a pasta antiga.</strong> A nova fica ao lado; a antiga é a vossa cópia de segurança até ao fim.</div>'}
       ${se('A página do GitHub não abre?', '<p>O repositório pode ser privado. Pedir o zip a um gestor, por WhatsApp ou email.</p>')}` });
-    L.push({ t: 'Extrair a pasta', min: '1 min', h: win ? `
-      <p>Botão direito no zip → <strong>Extrair tudo…</strong> → <strong>Procurar</strong> → escolher a vossa pasta pessoal (<code class="c">C:\\Users\\&lt;nome&gt;</code>) → <strong>Extrair</strong>.${nova ? '' : ' Se o Windows avisar que a pasta já existe, escolham outro nome, por exemplo <code class="c">kit-wonderads-novo</code>.'}</p>
+    L.push({ t: 'Extrair a pasta', min: '1 min', onde: 'transf', h: win ? `
+      <p>Na pasta de transferências, botão direito no zip → <strong>Extrair tudo…</strong> → <strong>Procurar</strong> → escolher a vossa pasta pessoal (<code class="c">C:\\Users\\&lt;nome&gt;</code>) → <strong>Extrair</strong>.</p>
+      ${nova ? '' : '<p>Se o Windows avisar que a pasta já existe, é a antiga: <strong>escolham outro nome</strong> para a nova, por exemplo <code class="c">kit-wonderads-novo</code>. A partir daqui, «pasta nova» é esta.</p>'}
       <div class="dica">Nunca no OneDrive nem no Ambiente de trabalho sincronizado: o OneDrive estraga as ligações aos clientes.</div>` : `
-      <p>Duplo clique no zip (nas Transferências). Arrastar a pasta que aparece para a vossa pasta pessoal (no Finder, menu <strong>Ir → Pessoal</strong>).${nova ? '' : ' Se já houver uma pasta com o mesmo nome, mudem o nome da nova, por exemplo para <code class="c">kit-wonderads-novo</code>.'}</p>
+      <p>Na pasta de transferências, duplo clique no zip. Arrastar a pasta que aparece para a vossa pasta pessoal (no Finder, menu <strong>Ir → Pessoal</strong>).</p>
+      ${nova ? '' : '<p>Se já houver uma pasta com o mesmo nome, é a antiga: <strong>mudem o nome da nova</strong>, por exemplo para <code class="c">kit-wonderads-novo</code>. A partir daqui, «pasta nova» é esta.</p>'}
       <div class="dica">Nunca no iCloud Drive nem nas pastas Secretária ou Documentos sincronizadas com o iCloud.</div>` });
-    L.push({ t: 'Correr o instalador', min: '5 a 10 min', h: (win ? `
-      <p>Abrir a pasta do kit e, dentro dela, a pasta <strong>instalar</strong>. Clicar na <strong>barra de endereço</strong> do Explorador (onde aparece o caminho), apagar o que lá está, colar isto e carregar em <kbd>Enter</kbd>:</p>
-      ${term('Barra de endereço do Explorador', '›', 'powershell -ExecutionPolicy Bypass -File instalar-windows.ps1')}
+    L.push({ t: 'Correr o instalador', min: '5 a 10 min', onde: pasta, h: (win ? `
+      <p>Abrir a pasta ${nova ? 'do kit' : '<strong>nova</strong>'} e, dentro dela, a pasta <strong>instalar</strong>. Clicar na <strong>barra de endereço</strong> do Explorador (onde aparece o caminho), apagar o que lá está, colar isto e carregar em <kbd>Enter</kbd>:</p>
+      ${term('Barra de endereço do Explorador, na pasta instalar', '›', 'powershell -ExecutionPolicy Bypass -File instalar-windows.ps1')}
       <p>Abre-se uma janela azul que vê o que falta e instala só isso: Git, Node.js, Claude Code e, se quiserem, o VS Code. Se o Windows pedir autorização, digam que sim.</p>` : `
       <p>Abrir o <strong>Terminal</strong> (<kbd>Cmd</kbd> + <kbd>espaço</kbd>, escrever Terminal, <kbd>Enter</kbd>). Copiar isto e colar no Terminal, <strong>sem</strong> carregar em Enter ainda:</p>
       ${term('Terminal', '$', 'bash ')}
-      <p>Depois arrastar para a janela do Terminal o ficheiro <strong>instalar-mac.command</strong> (está na pasta <strong>instalar</strong> do kit) e carregar em <kbd>Enter</kbd>. O instalador vê o que falta e instala só isso: ferramentas da Apple com o Git, Node.js, Claude Code e, se quiserem, o VS Code. Se pedir a password do Mac, ela não aparece enquanto se escreve (é normal).</p>`) + `
+      <p>Depois arrastar para a janela do Terminal o ficheiro <strong>instalar-mac.command</strong>, que está na pasta <strong>instalar</strong> da pasta ${nova ? 'do kit' : '<strong>nova</strong>'}, e carregar em <kbd>Enter</kbd>. O instalador vê o que falta e instala só isso: ferramentas da Apple com o Git, Node.js, Claude Code e, se quiserem, o VS Code. Se pedir a password do Mac, ela não aparece enquanto se escreve (é normal).</p>`) + `
       <p><strong>Perguntas que o instalador faz:</strong></p>
       <ul>
         <li>«Instalar o VS Code?»: <code class="c">s</code>, se ainda não o tiverem.</li>
-        <li>«Já tinha o kit noutra pasta?»: ${nova ? '<code class="c">n</code>.' : '<code class="c">s</code>, e depois arrastar a <strong>pasta antiga</strong> para a janela e carregar em <kbd>Enter</kbd>. É aqui que os vossos clientes passam para a pasta nova.'}</li>
+        <li>«Já tinha o kit noutra pasta?»: ${nova ? '<code class="c">n</code>.' : `<code class="c">s</code>, e depois arrastar a <strong>pasta ANTIGA</strong> para a janela e carregar em <kbd>Enter</kbd>. É aqui que os vossos clientes passam da antiga para a nova; a antiga não muda.`}</li>
       </ul>
       <p>No fim aparece a verificação do computador. Deve acabar em <strong>Tudo pronto</strong>.</p>
-      ${nova ? '' : `<div class="campo"><label for="antiga">Preferem copiar os clientes com um comando? Escrevam o caminho da pasta antiga:</label><input id="antiga" type="text" placeholder="${win ? 'C:\\Users\\nome\\flowzi-wonderads-kit' : '/Users/nome/flowzi-wonderads-kit'}" autocomplete="off" spellcheck="false"></div>
-      ${term('Terminal, na pasta nova', '$', 'node scripts/migrar.mjs "CAMINHO-DA-PASTA-ANTIGA"', 'migrar')}
-      <p style="font-size:.92rem;color:var(--muted)">Corre-se dentro da pasta nova (por exemplo, no terminal do VS Code do passo 4). A pasta antiga não muda.</p>`}
+      ${nova ? '' : `<details><summary>Preferem copiar os clientes com um comando?</summary><div class="conteudo">
+        <div class="campo"><label for="antiga">Caminho da pasta ANTIGA:</label><input id="antiga" type="text" placeholder="${win ? 'C:\\Users\\nome\\flowzi-wonderads-kit' : '/Users/nome/flowzi-wonderads-kit'}" autocomplete="off" spellcheck="false"></div>
+        <p style="font-size:.92rem;color:var(--muted)">${win ? 'Para o saber: abrir a pasta antiga no Explorador, clicar na barra de endereço e copiar.' : 'Para o saber: no Finder, botão direito na pasta antiga com a tecla <kbd>Option</kbd> carregada → «Copiar … como nome de caminho».'}</p>
+        ${term('Terminal do VS Code, na pasta NOVA', '$', 'node scripts/migrar.mjs "CAMINHO-DA-PASTA-ANTIGA"', 'migrar')}
+        <p style="font-size:.92rem;color:var(--muted)">Corre-se no terminal do VS Code aberto na pasta <strong>nova</strong> (passo seguinte). Copia da antiga para a nova; a antiga não muda.</p>
+      </div></details>`}
       ${se('Correu mal?', win ? `<ul>
         <li><strong>«winget não é reconhecido»:</strong> abrir a Microsoft Store, procurar <em>App Installer</em>, instalar e correr outra vez.</li>
         <li><strong>A janela abre e fecha logo:</strong> abrir o PowerShell (tecla Windows, PowerShell), escrever <code class="c">powershell -ExecutionPolicy Bypass -File </code>, arrastar o ficheiro <em>instalar-windows.ps1</em> para a janela e <kbd>Enter</kbd>.</li>
@@ -223,20 +251,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
         <li><strong>«No such file»:</strong> faltou o espaço depois de <code class="c">bash</code>, ou o ficheiro não foi arrastado. Repetir.</li>
         <li><strong>Pede para instalar as ferramentas da Apple:</strong> carregar em Instalar, esperar que acabe e carregar em <kbd>Enter</kbd> no Terminal.</li>
         <li><strong>A pasta está no iCloud:</strong> mover a pasta do kit para a pasta pessoal e repetir.</li></ul>`)}` });
-    L.push({ t: 'Abrir no VS Code e entrar no Claude', min: '2 min', h: `
-      <p>Fechar ${win ? 'a janela azul' : 'o Terminal'}. Abrir o <strong>VS Code</strong> → <strong>File → Open Folder</strong> → a pasta ${nova ? 'do kit' : '<strong>nova</strong> do kit'}. Depois <strong>Terminal → New Terminal</strong> e escrever:</p>
-      ${term('Terminal do VS Code', '$', 'claude')}
+    L.push({ t: 'Abrir no VS Code e entrar no Claude', min: '2 min', onde: pasta, h: `
+      <p>Fechar ${win ? 'a janela azul' : 'o Terminal'}${nova ? '' : ' e, se estiver aberto, o VS Code com a pasta antiga'}. Abrir o <strong>VS Code</strong> → <strong>File → Open Folder</strong> → a pasta ${nova ? 'do kit' : '<strong>NOVA</strong> (a que extraíram no passo 3, não a antiga)'}. Depois <strong>Terminal → New Terminal</strong> e escrever:</p>
+      ${term(nova ? 'Terminal do VS Code' : 'Terminal do VS Code, na pasta NOVA', '$', 'claude')}
       <p>Na primeira vez abre-se o browser para entrarem com a conta da WonderAds.</p>
       ${se('«claude» não é reconhecido?', `<p>Fechar o VS Code por completo (todas as janelas) e voltar a abrir: o terminal só vê os programas novos depois disso. ${win ? 'Se continuar, ver «Windows: quando o claude não funciona» no LEIA-ME.' : ''}</p>`)}` });
-    L.push(nova ? { t: 'Começar', min: '5 min', h: `
+    L.push(nova ? { t: 'Começar', min: '5 min', onde: 'kit', h: `
       <p>Dentro do Claude, escrever:</p>
       ${term('Claude', '>', '/comecar')}
       <p>O Claude confirma o computador, explica a pasta e pergunta onde querem trabalhar: treino, staging, site real, Shopify, GitHub ou outra plataforma.</p>
-      <div class="dica"><strong>Opcional:</strong> instalar a extensão <em>Claude</em> (da Anthropic) no Chrome, com a mesma conta. Serve para sites em plataformas sem API.</div>` } : { t: 'Confirmar os clientes', min: '2 min', h: `
-      <p>Dentro do Claude, escrever:</p>
-      ${term('Claude', '>', '/cliente')}
+      <div class="dica"><strong>Opcional:</strong> instalar a extensão <em>Claude</em> (da Anthropic) no Chrome, com a mesma conta. Serve para sites em plataformas sem API.</div>` } : { t: 'Confirmar os clientes', min: '2 min', onde: 'nova', h: `
+      <p>Dentro do Claude (na pasta <strong>nova</strong>), escrever:</p>
+      ${term('Claude, na pasta NOVA', '>', '/cliente')}
       <p>Devem aparecer todos os clientes de antes. As ligações continuam a funcionar: não é preciso voltar a ligar nenhum.</p>
-      <div class="dica">Quando estiver tudo bem, a pasta antiga pode apagar-se à mão. Até lá, é a vossa cópia de segurança.</div>` });
+      <div class="dica">Daqui em diante trabalha-se sempre na pasta <strong>nova</strong>. Quando estiver tudo bem, a pasta antiga pode apagar-se à mão; até lá, é a vossa cópia de segurança.</div>` });
     return L;
   };
 
@@ -260,6 +288,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
       <li class="passo${feitos.includes(i) ? ' feito' : ''}" data-i="${i}">
         <span class="num" aria-hidden="true">${feitos.includes(i) ? '✓' : i + 1}</span>
         <div class="cab"><h3>${i + 1}. ${p.t}</h3><span class="tempo">${p.min}</span></div>
+        ${p.onde ? `<span class="onde onde-${ONDE[p.onde].c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2h8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>${ONDE[p.onde].t}</span>` : ''}
         <div class="conteudo">${p.h}
           <label class="marcar"><input type="checkbox" id="feito-${i}" ${feitos.includes(i) ? 'checked' : ''}> Feito</label>
         </div>

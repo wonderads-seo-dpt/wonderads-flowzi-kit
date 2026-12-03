@@ -17,7 +17,7 @@ const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sair = (t) => { console.error(`\n  ${t}\n`); process.exit(1); };
 const opcao = (nome, defeito) => { const i = process.argv.indexOf(nome); return i > -1 && process.argv[i + 1] ? resolve(process.argv[i + 1]) : defeito; };
 const chave = opcao('--chave', join(homedir(), '.wonderads-kit', 'chave-assinatura-privada.pem'));
-const saida = opcao('--saida', join(homedir(), 'Downloads'));
+const saida = opcao('--saida', (await import('./repositorio.mjs')).transferencias());
 
 const git = (...a) => spawnSync('git', ['-C', raiz, ...a], { encoding: 'utf8' });
 if (git('rev-parse', '--is-inside-work-tree').stdout.trim() !== 'true') sair('Isto corre-se num clone do repositório do kit (git clone), não na pasta de trabalho.');

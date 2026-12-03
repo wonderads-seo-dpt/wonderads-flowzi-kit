@@ -10,6 +10,8 @@ O que muda em cada versão, para quem actualiza. O `/actualizar` mostra as que a
 - **Vindo de uma versão antiga:** `node scripts/migrar.mjs "<pasta antiga>"` traz os clientes, o cliente activo e as skills de clientes para uma pasta nova. O instalador também o faz.
 - **Sites em código no GitHub:** `/github-ligar` e `/github-pagina`. O kit trabalha num ramo próprio e entrega por Pull Request; o merge é sempre de uma pessoa.
 - **Outras plataformas:** `/plataforma` descobre em que está feito um site, pesquisa se tem API e diz como se trabalha nele (conector, GitHub ou só pelo Claude no Chrome). O que se aprende fica em `plataformas/`.
+- O `/actualizar` passa a trazer também as pastas novas do kit (`instalar/`, `COMECE-AQUI.html`, `plataformas/`) e encontra a pasta de transferências seja qual for o nome (Transferências, Downloads, Descargas...) ou o disco onde estiver.
+- Guia de instalação: quem já tem o kit tenta primeiro o `/actualizar`; cada passo diz em que pasta se está (a antiga ou a nova).
 - `substituir.mjs` (rascunho por cima de uma publicada) e `seo-pagina.mjs` (título, descrição e níveis dos títulos do Yoast) passam a fazer parte do kit.
 
 ## 2026.11.09

@@ -54,6 +54,28 @@ function descompactar(zip) {
 // O "Extrair tudo" do Windows deixa uma pasta dentro de outra com o mesmo nome: aceitar as duas.
 const pastaDoKit = (p) => (existsSync(join(p, 'scripts', 'clientes.mjs')) || !existsSync(join(p, 'flowzi-wonderads-kit', 'scripts', 'clientes.mjs')) ? p : join(p, 'flowzi-wonderads-kit'));
 
+
+// As pastas onde o browser guarda os ficheiros e o ambiente de trabalho, seja qual for a língua do sistema.
+// No Windows lê-se onde estão de facto (podem ter sido mudadas para outro disco); nos outros, os nomes habituais.
+function pastasDoSistema() {
+  const casa = homedir();
+  const achadas = [];
+  if (process.platform === 'win32') {
+    const chave = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders';
+    for (const nome of ['{374DE290-123F-4565-9164-39C4925E467B}', 'Desktop']) {
+      const r = spawnSync('reg', ['query', chave, '/v', nome], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+      const m = (r.stdout || '').match(/REG_(?:EXPAND_)?SZ\s+(.+)/);
+      if (m) achadas.push(m[1].trim().replace(/%([^%]+)%/g, (t, v) => process.env[v] ?? t));
+    }
+  } else {
+    const r = spawnSync('xdg-user-dir', ['DOWNLOAD'], { encoding: 'utf8', timeout: 3000 });
+    if (r.status === 0 && r.stdout.trim()) achadas.push(r.stdout.trim());
+  }
+  const NOMES = ['Downloads', 'Transferências', 'Transferencias', 'Descargas', 'Download', 'Téléchargements', 'Scaricati',
+    'Desktop', 'Ambiente de Trabalho', 'Área de Trabalho', 'Secretária', 'Escritorio', 'Bureau'];
+  achadas.push(...NOMES.map((p) => join(casa, p)));
+  return [...new Set(achadas)].filter((p) => { try { return statSync(p).isDirectory(); } catch { return false; } });
+}
 // As Transferências, também quando o OneDrive as levou, e o Ambiente de trabalho. Também o "Download ZIP" do GitHub
 // (wonderads-flowzi-kit-main.zip), que passa na verificação quando o main está numa versão assinada.
 function procurar() {
@@ -61,9 +83,9 @@ function procurar() {
   // O OneDrive pessoal ou de empresa ("OneDrive - Empresa") pode ter levado o Ambiente de trabalho.
   const nuvens = [...new Set([join(casa, 'OneDrive'), process.env.OneDrive, process.env.OneDriveCommercial, process.env.OneDriveConsumer].filter(Boolean))];
   const pastas = [
-    ...['Downloads', 'Transferências', 'Desktop', 'Ambiente de Trabalho'].map((p) => join(casa, p)),
+    ...pastasDoSistema(),
     ...nuvens.flatMap((n) => ['Downloads', 'Desktop', 'Ambiente de Trabalho'].map((p) => join(n, p))),
-  ].filter((p) => existsSync(p));
+  ].filter((p, i, l) => existsSync(p) && l.indexOf(p) === i);
   const zips = pastas.flatMap((p) => readdirSync(p).filter((f) => /^(flowzi-)?wonderads-(flowzi-)?kit.*\.zip$/i.test(f)).map((f) => join(p, f)));
   return zips.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
 }
@@ -284,6 +306,13 @@ try {
 try { rmSync(`${raiz}/scripts.velho`, { ...opc, maxRetries: 3 }); } catch {}
 for (const f of ['CLAUDE.md', 'LEIA-ME.md', 'NOVIDADES.md', '.claude/settings.json', '.claude/hooks', 'treino/blueprint.json', '.gitignore', 'VERSAO']) {
   if (existsSync(`${novo}/${f}`)) copiar(`${novo}/${f}`, `${raiz}/${f}`, f);
+}
+// Tudo o resto que vem assinado e é do kit (instalar/, COMECE-AQUI.html, plataformas/README.md, pastas novas de
+// versões futuras). Nunca toca em clientes/, nem no que cada pessoa escreveu em plataformas/.
+for (const f of assinados) {
+  if (/^(scripts|clientes)\//.test(f) || f.startsWith('.claude/skills/') || ['MANIFESTO.json', 'ASSINATURA'].includes(f)) continue;
+  mkdirSync(dirname(`${raiz}/${f}`), { recursive: true });
+  copyFileSync(`${novo}/${f}`, `${raiz}/${f}`);
 }
 // O manifesto diz ao kit instalado de que versão parte: o /contribuir compara com ele o que a pessoa mudou.
 for (const f of ['MANIFESTO.json', 'ASSINATURA']) copyFileSync(`${novo}/${f}`, `${raiz}/${f}`);
