@@ -23,6 +23,8 @@ const imagemHtml = (imagem) => (imagem?.url || imagem?.id ? `<img alt="${escA(al
 const botaoHtml = (texto, url) => (texto ? `<a class="button" href="${escA(url || '')}">${texto}</a>` : '');
 // Os símbolos que o widget de tabela de preços do Elementor guarda pelo nome.
 const MOEDAS = { '': '', dollar: '$', euro: '€', pound: '£', yen: '¥', real: 'R$', franc: '₣', krona: 'kr', lira: '₤', peseta: '₧', peso: '₱', ruble: '₽', rupee: '₨', indian_rupee: '₹', shekel: '₪', won: '₩', baht: '฿', guilder: 'ƒ' };
+// Valor de uma definição atómica do Elementor 4 ({ $$type, value }), ou o próprio valor.
+const atomico = (v) => (v && typeof v === 'object' && '$$type' in v ? v.value : v);
 const marcado = (rotulo, texto) => `<p><strong>${rotulo}</strong> ${escT(texto)}</p>`;
 // O editor clássico (e às vezes o texto do Elementor) guarda os parágrafos como linhas em branco: o WordPress só os põe
 // em <p> ao mostrar a página.
@@ -103,6 +105,12 @@ function htmlDeElementor(elementos = []) {
       case 'html': if (!/^\s*(<script\b[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>\s*)+$/i.test(s.html || '')) h += marcado('[Código HTML]', 'não incluído neste documento'); break;
       case 'shortcode': h += marcado('[Shortcode]', s.shortcode || ''); break;
       case 'global': h += marcado('[Widget global]', 'o texto está num modelo à parte'); break;
+      // (12/11/2026) Os widgets atómicos do Elementor 4. Cada definição é { $$type, value }.
+      case 'e-heading': h += tituloHtml(atomico(s.tag) || 'h2', atomico(s.title), 'h2'); break;
+      case 'e-paragraph': { const t = atomico(s.paragraph); if (t && !/^[\s→←↗·]*$/.test(t)) h += /^\s*<(p|ul|ol|div)\b/i.test(t) ? t : `<p>${t}</p>`; break; }
+      case 'e-button': h += botaoHtml(atomico(s.text), atomico(atomico(s.link)?.destination)); break;
+      case 'e-image': { const src = atomico(atomico(s.image)?.src); h += imagemHtml({ url: atomico(src?.url), alt: atomico(src?.alt) }); break; }
+      case 'loop-carousel': case 'loop-grid': h += marcado('[Lista dinâmica]', 'conteúdo que o site preenche sozinho (por exemplo testemunhos ou artigos)'); break;
       case 'spacer': case 'divider': case 'menu-anchor': case 'social-icons': case 'icon': case 'nav-menu': case 'site-logo': break;
       default:
         // Um widget que o kit não conhece: em vez de adivinhar campos, avisa-se, para o texto não faltar sem ninguém ver.
@@ -249,8 +257,8 @@ export function pastaDoDrive(casa = homedir()) {
 }
 
 // A pasta do cliente no Drive, se já existir: a do drive.json do cliente ({ "pasta": "G:/Meu Drive/<cliente>" }) ou
-// uma pasta com o nome dele (o curto, spine-center, ou o comercial, Spine Center) na raiz do Drive ou um nível abaixo
-// (Clientes/Spine Center). Os nomes comparam-se sem acentos, maiúsculas nem espaços. Devolve '' se não houver.
+// uma pasta com o nome dele (o curto, clinica-sorriso, ou o comercial, Clínica Sorriso) na raiz do Drive ou um nível abaixo
+// (Clientes/Clínica Sorriso). Os nomes comparam-se sem acentos, maiúsculas nem espaços. Devolve '' se não houver.
 const semAcentos = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 export function pastaDoCliente(cliente, drive) {
   try {

@@ -308,12 +308,12 @@ export async function paginaComDesenho(elementos, { imagemNaLoja } = {}) {
 
   const estilo = await estiloDaPagina();
   const cssPecas = (estilo.bloco.match(/<style id="wa-estilo">\n?([\s\S]*?)\n?<\/style>/) || [])[1];
-  if (cssPecas === undefined) throw new Error('Não encontrei o estilo das peças (scripts/blocos.mjs mudou). Enviar este erro à Flowzi.');
+  if (cssPecas === undefined) throw new Error('Não encontrei o estilo das peças (scripts/blocos.mjs mudou). Enviar este erro à WonderAds.');
   const imports = [];
   const larg = [...larguras].sort((x, y) => x - y).map((w) => `.wa-w-${w}>:not(.alignfull){max-width:${w}px;margin-left:auto !important;margin-right:auto !important}`).join('\n');
   const partes = [fecharCss(NUCLEO, imports), larg && fecharCss(larg, imports), fecharCss(cssPecas, imports)].filter(Boolean);
   const css = [...new Set(imports), ...partes, SEM_SCROLL_DE_LADO, h1 ? TITULO_ESCONDIDO : ''].filter(Boolean).join('\n');
-  if (/<\/|<!--|-->/i.test(css)) throw new Error('O css da página tem caracteres que fechariam o estilo. Enviar este erro à Flowzi.');
+  if (/<\/|<!--|-->/i.test(css)) throw new Error('O css da página tem caracteres que fechariam o estilo. Enviar este erro à WonderAds.');
 
   const avisos = [...estilo.avisos];
   if (faq) avisos.push('as perguntas frequentes entram sem a marcação FAQ para o Google (na Shopify não vai código na página): confirmar se o tema ou uma app de SEO a põe');

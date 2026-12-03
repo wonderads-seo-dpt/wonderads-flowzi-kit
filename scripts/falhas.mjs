@@ -11,5 +11,5 @@ const CASOS = [
 
 export function explicar(registo) {
   const caso = CASOS.find(([padrao]) => padrao.test(registo));
-  return caso ? caso[1] : 'Mostrar as últimas linhas de treino/servidor.log e enviar à Flowzi.';
+  return caso ? caso[1] : 'Mostrar as últimas linhas de treino/servidor.log e enviar à WonderAds.';
 }

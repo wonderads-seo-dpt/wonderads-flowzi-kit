@@ -6,6 +6,7 @@
 // uso: node scripts/rever.mjs <id|endereço> [--chave "palavra-chave"] [--palavras N | --tipo destino|home]
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { exigirLigacao, paginaEmEdicao, lerElementor, ligacoes, cliente, pasta, site } from './wp.mjs';
+import { eGestor } from './nivel.mjs';
 import { titulosElementor, variantes } from './titulos-estilo.mjs';
 import { lerSchemas, soSchema } from './schema.mjs';
 
@@ -52,7 +53,8 @@ const bloqueia = [];
 const corrigir = [];
 const melhorias = [];
 
-if (pagina.status !== 'draft') corrigir.push(`A página está em "${pagina.status}". O trabalho do kit é sempre em rascunho.`);
+// No nível gestor revêem-se também páginas publicadas.
+if (!(pagina.status === 'draft' || (pagina.status === 'publish' && eGestor()))) corrigir.push(`A página está em "${pagina.status}". O trabalho do kit é sempre em rascunho.`);
 // Artigos feitos em blocos (criar-artigo.mjs) não têm _elementor_data: revê-se o texto do artigo.
 const blocos = !elementos.length ? (pagina.content?.raw || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '') : '';
 if (!elementos.length && !blocos.trim()) bloqueia.push('A página não tem conteúdo.');

@@ -7,6 +7,7 @@
 import { pathToFileURL } from 'node:url';
 import { estiloDaPagina } from './blocos.mjs';
 import { wp, exigirLigacao, paginaEmEdicao, guardarCopia, exigirRascunho, ligacoes, ficheiroDoCliente, registo, site, cliente } from './wp.mjs';
+import { eGestor } from './nivel.mjs';
 
 exigirLigacao();
 const ficheiro = process.argv[2];
@@ -62,14 +63,15 @@ if (alvo) {
 }
 reg.guardar(pagina.id);
 
-if (pagina.status !== 'draft') {
+// No nível gestor, uma página publicada fica publicada.
+if (!(pagina.status === 'draft' || (pagina.status === 'publish' && eGestor()))) {
   console.error(`\n  ATENÇÃO: a página ${pagina.id} ficou em "${pagina.status}". Passar a rascunho no painel e avisar.\n`);
   process.exit(1);
 }
 const salvo = await wp(`wp/v2/${rota}/${pagina.id}?context=edit`);
 const gravado = salvo.content?.raw || '';
 if (!gravado.includes('<!-- wp:')) {
-  console.error(`\n  A página ${pagina.id} foi criada mas o conteúdo não ficou gravado. Enviar este erro à Flowzi.\n`);
+  console.error(`\n  A página ${pagina.id} foi criada mas o conteúdo não ficou gravado. Enviar este erro à WonderAds.\n`);
   process.exit(1);
 }
 

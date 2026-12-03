@@ -137,7 +137,7 @@ for (const x of titulosElementor(novos)) {
 // O texto fica igual: só muda o estilo (e o das palavras em <em>).
 const palavras = (els) => titulosElementor(els).map((x) => x.texto).join('\n');
 if (palavras(novos) !== palavras(elementos)) {
-  console.error('\n  O texto de algum título mudaria ao aplicar o estilo. Parei sem escrever nada: enviar este erro à Flowzi.\n');
+  console.error('\n  O texto de algum título mudaria ao aplicar o estilo. Parei sem escrever nada: enviar este erro à WonderAds.\n');
   process.exit(1);
 }
 

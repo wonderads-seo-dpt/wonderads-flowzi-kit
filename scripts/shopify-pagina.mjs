@@ -57,7 +57,7 @@ reg.guardar(res.page.id);
 if (desenho) {
   let gravado = '';
   try { gravado = (await ler('pagina', { id: res.page.id })).page?.body || ''; } catch {}
-  if (!gravado.includes('id="wa-estilo"')) avisos.push('a Shopify não devolveu o estilo da página: abrir no painel e ver se o desenho ficou. Se não ficou, enviar este aviso à Flowzi');
+  if (!gravado.includes('id="wa-estilo"')) avisos.push('a Shopify não devolveu o estilo da página: abrir no painel e ver se o desenho ficou. Se não ficou, enviar este aviso à WonderAds');
 }
 // O documento para o cliente validar o texto nunca faz falhar a gravação.
 let documento = '';

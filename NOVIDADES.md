@@ -2,6 +2,16 @@
 
 O que muda em cada versão, para quem actualiza. O `/actualizar` mostra as que ainda não estão instaladas.
 
+## 2026.12.03
+
+- **Kit WonderAds:** a assinatura passa a ser só da WonderAds (a da Flowzi deixa de ser aceite) e os textos passam a dizer WonderAds.
+- **Níveis de acesso:** cada computador é equipa (o normal: rascunhos, páginas escondidas, Pull Requests) ou gestor (credencial assinada, presa ao computador). O gestor altera páginas publicadas, publica e despublica no WordPress (`node scripts/publicar.mjs`) e na Shopify, e muda o kit, sem perguntas. Apagar no WordPress continua bloqueado para todos. Ver o nível: `node scripts/nivel.mjs`; aparece também na barra de baixo.
+- **Instalação guiada:** `COMECE-AQUI.html` (Windows ou Mac, primeira vez ou versão antiga, comandos prontos a copiar) e os instaladores em `instalar/`, que instalam só o que falta.
+- **Vindo de uma versão antiga:** `node scripts/migrar.mjs "<pasta antiga>"` traz os clientes, o cliente activo e as skills de clientes para uma pasta nova. O instalador também o faz.
+- **Sites em código no GitHub:** `/github-ligar` e `/github-pagina`. O kit trabalha num ramo próprio e entrega por Pull Request; o merge é sempre de uma pessoa.
+- **Outras plataformas:** `/plataforma` descobre em que está feito um site, pesquisa se tem API e diz como se trabalha nele (conector, GitHub ou só pelo Claude no Chrome). O que se aprende fica em `plataformas/`.
+- `substituir.mjs` (rascunho por cima de uma publicada) e `seo-pagina.mjs` (título, descrição e níveis dos títulos do Yoast) passam a fazer parte do kit.
+
 ## 2026.11.09
 
 - Redesign com SEO: o `/wp-seccao` corre o `/wp-rever` na página original e na cópia, e a secção nova não pode perder SEO (h1, palavra-chave, títulos, telefones com `*`/`**`, ids dos botões, schema). O `/wp-replicar` pergunta o tipo de página, segue a checklist dele, põe o schema e corre o `/wp-rever` antes de entregar.

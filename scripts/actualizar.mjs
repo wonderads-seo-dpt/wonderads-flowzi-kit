@@ -1,7 +1,7 @@
-// Actualiza o kit a partir de uma versão nova (do GitHub da equipa, o zip da Flowzi ou a pasta já descompactada),
+// Actualiza o kit a partir de uma versão nova (do GitHub da equipa, o zip da WonderAds ou a pasta já descompactada),
 // sem tocar nos clientes. Substitui scripts/, treino/blueprint.json, CLAUDE.md, LEIA-ME.md, .claude/settings.json,
 // a guarda e as skills do kit. Ficam como estão: clientes/, .cliente e as skills de cada cliente.
-// Só instala versões assinadas pela Flowzi ou pela WonderAds, venham de onde vierem. Para actualizar não é preciso o git.
+// Só instala versões assinadas pela WonderAds, venham de onde vierem. Para actualizar não é preciso o git.
 // uso: node scripts/actualizar.mjs                        vê a última versão no GitHub (o zip vai para as Transferências);
 //                                                         sem acesso, procura o zip mais recente nas Transferências. Diz o que traz
 //      node scripts/actualizar.mjs --ver "<zip, pasta ou link do GitHub>"  diz o que traz, sem mudar nada
@@ -153,7 +153,7 @@ function semVersaoNova() {
   if (github?.estado === 'sem-acesso') {
     sair(`Não consegui ver as versões no GitHub (${semAcesso()}).\n  Para ver se há versão nova: ${comoDescarregar} /actualizar.`);
   }
-  sair(`Não encontrei nenhum flowzi-wonderads-kit*.zip mais recente do que o instalado (${actual}) nas Transferências nem no Ambiente de trabalho.\n  Descarregar o zip que a Flowzi enviou${repo ? ` (ou a última versão em ${repo.RELEASES})` : ''} e voltar a correr.`);
+  sair(`Não encontrei nenhum flowzi-wonderads-kit*.zip mais recente do que o instalado (${actual}) nas Transferências nem no Ambiente de trabalho.\n  Descarregar o zip que a WonderAds enviou${repo ? ` (ou a última versão em ${repo.RELEASES})` : ''} e voltar a correr.`);
 }
 
 let origem = pedido && !link ? resolve(pedido) : github?.zip || '';

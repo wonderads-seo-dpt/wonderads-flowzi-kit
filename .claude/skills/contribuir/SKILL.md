@@ -1,16 +1,16 @@
 ---
 name: contribuir
 description: >
-  Propõe à Flowzi uma melhoria ao kit para ficar para toda a equipa: um script, uma skill, uma regra
+  Propõe à WonderAds uma melhoria ao kit para ficar para toda a equipa: um script, uma skill, uma regra
   ou uma boa prática. Vê o que mudou no kit, escreve com a pessoa o que é, porquê e como testar, faz o
   zip da proposta sem passwords nem nada de clientes e, com o sim da pessoa, diz como a mandar ao técnico
-  da equipa (por WhatsApp ou email), que a abre como Pull Request no GitHub. Gatilhos: "propor isto à Flowzi",
-  "partilhar com a equipa", "enviar este script à Flowzi", "isto devia ficar no kit", "/contribuir".
+  da equipa (por WhatsApp ou email), que a abre como Pull Request no GitHub. Gatilhos: "propor isto à WonderAds",
+  "partilhar com a equipa", "enviar este script à WonderAds", "isto devia ficar no kit", "/contribuir".
 ---
 
 # Propor uma melhoria ao kit
 
-O kit é de todos: o que uma pessoa melhora pode ficar para a equipa inteira. A Flowzi revê a proposta, testa-a em Windows e em Mac, assina e publica uma versão nova; todos a recebem com `/actualizar`, e o Claude conta a cada pessoa o que há de novo.
+O kit é de todos: o que uma pessoa melhora pode ficar para a equipa inteira. A WonderAds revê a proposta, testa-a em Windows e em Mac, assina e publica uma versão nova; todos a recebem com `/actualizar`, e o Claude conta a cada pessoa o que há de novo.
 
 ## 1 · Ver o que mudou
 
@@ -62,7 +62,7 @@ O script diz como:
 
 ## 5 · Depois
 
-Dizer à pessoa o que acontece: a Flowzi revê, testa e, se a proposta entrar, publica uma versão nova; quando abrir o Claude, ele avisa que há versão nova, e `/actualizar` instala-a. Até lá, a mudança fica só no kit dela.
+Dizer à pessoa o que acontece: a WonderAds revê, testa e, se a proposta entrar, publica uma versão nova; quando abrir o Claude, ele avisa que há versão nova, e `/actualizar` instala-a. Até lá, a mudança fica só no kit dela.
 
 Avisar que a actualização seguinte substitui a pasta `scripts/` e as skills do kit pela versão oficial: um script novo que ainda não entrou desaparece do kit nessa altura, mas continua no zip da proposta, nas Transferências.
 

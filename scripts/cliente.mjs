@@ -9,7 +9,7 @@ try {
   if (a === '--novo') {
     criar(b, c);
     activar(b);
-    console.log(`\n  Cliente criado em clientes/${b}/ e activo.\n  Próximo passo: /wp-ligar (site WordPress) ou /shopify-ligar (loja Shopify).\n`);
+    console.log(`\n  Cliente criado em clientes/${b}/ e activo.\n  Próximo passo: /wp-ligar (site WordPress), /shopify-ligar (loja Shopify) ou /github-ligar (site em código no GitHub).\n`);
   } else if (a) {
     activar(a);
     console.log(`\n  A trabalhar em: ${nomeComercial(a)} (clientes/${a}/).\n  Começar uma conversa nova com /clear, para não misturar com o cliente anterior.\n`);

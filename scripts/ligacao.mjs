@@ -4,7 +4,7 @@
 import { createInterface } from 'node:readline';
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { activo, pastaDe, nomeComercial } from './clientes.mjs';
-import { ambiente, identidade, eLocal, lojaShopify } from './ambiente.mjs';
+import { ambiente, identidade, eLocal, lojaShopify, repoGithub } from './ambiente.mjs';
 
 const nome = activo();
 if (!nome) {
@@ -44,7 +44,50 @@ const limpar = (t) => {
     return `${x.protocol}//${x.host}${x.pathname.replace(/\/(wp-admin|wp-login\.php|wp-json)(\/.*)?$/, '').replace(/\/+$/, '')}`;
   } catch { return ''; }
 };
-const endereco = await pergunta('  Endereço do site (o staging, ex.: https://staging.cliente.pt, ou o site real; numa loja Shopify, xxx.myshopify.com): ');
+// Outra plataforma com API (Webflow, HubSpot, Ghost, Wix...), estudada com /plataforma: guarda o endereço da API e a
+// chave, sem passar pelo chat. O conector (scripts/<plataforma>.mjs) faz-se no nível gestor e lê estas linhas.
+const iPlat = process.argv.indexOf('--plataforma');
+if (iPlat > -1) {
+  const plat = String(process.argv[iPlat + 1] || '').toLowerCase();
+  if (!/^[a-z][a-z0-9-]{1,30}$/.test(plat) || ['wordpress', 'shopify', 'github'].includes(plat)) {
+    console.error('\n  uso: node scripts/ligacao.mjs --plataforma <nome>   (ex.: webflow, hubspot, ghost; para WordPress, Shopify e GitHub, sem --plataforma)\n');
+    process.exit(1);
+  }
+  console.log(`  Plataforma ${plat}. Usar a chave com as permissões mínimas que o estudo da plataforma indicou (clientes/${nome}/plataforma.md).\n`);
+  let api = '';
+  try { api = new URL((await pergunta('  Endereço base da API (https://...): ')).trim()).href.replace(/\/+$/, ''); } catch {}
+  const chave = (await pergunta('  Chave ou token da API (não aparece enquanto se escreve): ', true)).trim();
+  rl.close();
+  if (!/^https:\/\//.test(api) || chave.length < 12 || /\s/.test(chave)) {
+    console.error('\n  Falta o endereço (https) ou a chave não está completa. Nada foi gravado.\n');
+    process.exit(1);
+  }
+  writeFileSync(`${pastaDe(nome)}/.env`, `PLATAFORMA=${plat}\nAPI_URL=${api}\nAPI_CHAVE=${chave}\n`, { mode: 0o600 });
+  console.log(`\n  Ligação gravada (${plat}). Voltar ao Claude e escrever "feito".\n`);
+  process.exit(0);
+}
+const endereco = await pergunta('  Endereço do site (o staging, ex.: https://staging.cliente.pt, ou o site real; numa loja Shopify, xxx.myshopify.com; num site em código, github.com/dono/repositorio): ');
+// Num site em código no GitHub: o kit trabalha num ramo próprio e entrega por Pull Request; o merge é de uma pessoa.
+const repositorio = repoGithub(endereco);
+if (repositorio) {
+  console.log(`\n  Repositório GitHub ${repositorio}. O kit trabalha num ramo kit/... e entrega por Pull Request;`);
+  console.log('  nunca grava no ramo principal nem faz merge.');
+  console.log('  A chave é um token "fine-grained" só deste repositório (github.com/settings/personal-access-tokens),');
+  console.log('  com Contents e Pull requests em "Read and write" e mais nada. Começa por github_pat_.\n');
+  const chave = (await pergunta('  Token (não aparece enquanto se escreve): ', true)).replace(/\s/g, '');
+  rl.close();
+  if (/^(ghp|gho|ghu|ghs)_/.test(chave)) {
+    console.error('\n  Esse é um token clássico, que abre todos os repositórios da conta. Criar um "fine-grained" só para este repositório.\n');
+    process.exit(1);
+  }
+  if (!/^github_pat_\w{20,}$/.test(chave)) {
+    console.error('\n  O token não está completo (começa por github_pat_). Copiá-lo outra vez; o GitHub só o mostra uma vez ao criar.\n');
+    process.exit(1);
+  }
+  writeFileSync(`${pastaDe(nome)}/.env`, `PLATAFORMA=github\nGITHUB_REPO=${repositorio}\nGITHUB_TOKEN=${chave}\n`, { mode: 0o600 });
+  console.log('\n  Ligação gravada (repositório GitHub, só por Pull Request). Voltar ao Claude e escrever "feito".\n');
+  process.exit(0);
+}
 // Numa loja Shopify não há staging: tudo o que o kit grava fica escondido, e quem publica é uma pessoa, no painel.
 const loja = lojaShopify(endereco);
 if (loja) {

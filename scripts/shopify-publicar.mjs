@@ -4,6 +4,7 @@
 // uso: node scripts/shopify-publicar.mjs <publicar|esconder|apagar> clientes/<cliente>/paginas/<pagina>.mjs [--confirmo]
 //      node scripts/shopify-publicar.mjs <publicar|esconder|apagar> pagina <número>   (ou artigo <número>)
 import { exigirLoja, ler, mudarEstado, registo, ficheiroDoCliente, guardarCopia, painel, numero, loja } from './shopify.mjs';
+import { exigirGestor } from './nivel.mjs';
 
 exigirLoja();
 const args = process.argv.slice(2).filter((a) => a !== '--confirmo');
@@ -48,6 +49,8 @@ if (!confirmado) {
   process.exit(0);
 }
 
+// Publicar, esconder e apagar na loja real é do nível gestor; no nível equipa só se vê o que aconteceria.
+exigirGestor(`${accao} na loja Shopify real`);
 let copia = '';
 if (accao === 'apagar') copia = guardarCopia(tipo, actual);
 const res = await mudarEstado(tipo, id, accao);

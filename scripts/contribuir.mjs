@@ -1,4 +1,4 @@
-// Propor uma melhoria ao kit: o que a pessoa mudou ou criou (um script, uma skill, uma regra) vai para a Flowzi, que
+// Propor uma melhoria ao kit: o que a pessoa mudou ou criou (um script, uma skill, uma regra) vai para a WonderAds, que
 // revê, testa em Windows e em Mac, assina e publica para todos. Nunca leva .env, passwords nem nada de clientes/.
 // uso: node scripts/contribuir.mjs                                       o que mudou desde a versão instalada (só lê)
 //      node scripts/contribuir.mjs --zip "<assunto>" <ficheiros ou pastas>  faz o zip da proposta nas Transferências,
@@ -200,7 +200,7 @@ try {
   const pr = repo.gh(['pr', 'create', '-R', repo.REPOSITORIO, '--base', 'main', '--head', ramo, '--title', titulo, '--body-file', join(pasta, 'PROPOSTA.md')], { cwd: dir, timeout: 60000 });
   if (!pr.ok) sair(`O ramo ${ramo} foi enviado, mas o Pull Request não abriu (${pr.erro.split('\n')[0]}).\n  Abrir à mão: ${repo.PAGINA}/compare/main...${ramo}`);
   console.log(`\n  Pull Request aberto: ${pr.saida.split('\n').pop()}\n  ${temTag ? `Parte da versão ${versaoBase}` : 'Parte do main (a versão de partida não está no repositório)'}.`
-    + ' A Flowzi revê, testa em Windows e em Mac e, se entrar, chega a todos com o /actualizar.\n');
+    + ' A WonderAds revê, testa em Windows e em Mac e, se entrar, chega a todos com o /actualizar.\n');
 } catch (e) {
   sair(`O Pull Request não ficou feito (${e.message}). Nada mudou no kit.\n  Mandar o zip ${zip} ao técnico da equipa (${ENVIAR}), ou abrir ${linkIssue(assunto)} e arrastá-lo para lá.`);
 }

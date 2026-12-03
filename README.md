@@ -1,47 +1,46 @@
-# Kit WonderAds · Flowzi
+# Kit WonderAds
 
-O kit do Claude Code com que a equipa da WonderAds faz páginas e artigos em WordPress (Elementor ou blocos) e em lojas Shopify: as regras da agência, as skills, os scripts e um WordPress de treino. Este repositório é o sítio oficial do kit. Cada versão sai aqui, assinada pela Flowzi ou pela WonderAds, e é aqui que se propõem melhorias.
+O kit do Claude Code com que a equipa da WonderAds faz páginas e artigos em WordPress (Elementor ou blocos), lojas Shopify, sites em código no GitHub e, com `/plataforma`, noutras plataformas. Traz as regras da agência, as skills, os scripts e um WordPress de treino. Este repositório é o sítio oficial do kit. Cada versão sai aqui, assinada pela WonderAds, e é aqui que se propõem melhorias.
 
-## Instalar, a primeira vez
+## Instalar
 
-1. Em [Releases](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/releases), abrir a versão de cima e descarregar o `flowzi-wonderads-kit-<versão>.zip`, em Assets. O "Download ZIP" do botão verde "Code" também serve.
-2. Seguir o `LEIA-ME.md` que vem dentro do zip: instalar o Node e o Claude Code, extrair o zip para a pasta do utilizador e escrever `/comecar` no Claude.
+1. Em [Releases](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/releases), abrir a versão de cima e descarregar o `flowzi-wonderads-kit-<versão>.zip`, em Assets. (O nome técnico do zip fica assim, para as instalações antigas o encontrarem.)
+2. Extrair para a pasta pessoal (`C:\Users\<nome>` ou `~`). Nunca no OneDrive nem no iCloud.
+3. Abrir **`COMECE-AQUI.html`** (duplo clique). Pergunta se é Windows ou Mac e se é a primeira vez ou se já há uma versão antiga, e mostra os passos com os comandos prontos a copiar.
 
-## Actualizar
+Resumo: o instalador da pasta `instalar/` instala o que falta (Git, Node.js, Claude Code, VS Code) e, se houver uma pasta antiga do kit, traz os clientes dela. Depois abre-se a pasta no VS Code, escreve-se `claude` e `/comecar`.
 
-> **Só uma vez, para quem tem a versão 2026.10.30 ou anterior.** Se o `/actualizar` disser "A assinatura não é da Flowzi", o kit ainda não conhece a assinatura da WonderAds. Do zip que descarregaram (o da release ou o do "Download ZIP"), copiar o ficheiro `scripts/assinatura.mjs` para a pasta `scripts` do vosso kit, substituindo o que lá está, e escrever outra vez `/actualizar`. Daí para a frente funciona sozinho.
+## Já tenho uma versão antiga
 
-No Claude, dentro da pasta do kit, escrever `/actualizar`. O Claude vê a última versão aqui, diz o que traz e instala depois do vosso sim. Os clientes, as ligações e as páginas ficam como estão.
+- **Se o `/actualizar` funcionar:** no Claude, `/actualizar`. Os clientes ficam como estão.
+- **Se não funcionar** (versões muito antigas): instalar a versão nova **numa pasta ao lado** e, quando o instalador perguntar «Já tinha o kit noutra pasta?», arrastar a pasta antiga. Ele copia os clientes, o cliente activo, a chave da Pixabay e as skills de clientes. A pasta antiga não muda. Sem o instalador: na pasta nova, `node scripts/migrar.mjs "<pasta antiga>"`.
 
-- Ao abrir o Claude, ele avisa quando há uma versão nova e conta o que traz. A barra de baixo mostra `versão nova: /actualizar`.
-- Não é preciso conta no GitHub nem instalar nada. Se o Claude não o conseguir ver (sem rede, por exemplo), mostra o link das Releases: abri-lo no browser, descarregar o `flowzi-wonderads-kit-<versão>.zip` para as Transferências, sem lhe mudar o nome, e voltar a escrever `/actualizar`.
-- O kit só instala versões assinadas pela Flowzi ou pela WonderAds. O "Download ZIP" do `main` passa, porque o `main` é sempre uma versão assinada. Um zip alterado, ou que venha de outro sítio, é recusado.
+> **Versão 2026.10.30 ou anterior:** essas versões não conhecem a assinatura da WonderAds e o `/actualizar` recusa. Usar o caminho «pasta ao lado».
+
+## Níveis de acesso
+
+| | Equipa (o normal) | Gestor |
+|---|---|---|
+| Rascunhos, páginas escondidas na Shopify, Pull Requests no GitHub | sim | sim |
+| Alterar páginas publicadas, publicar e despublicar (WordPress e Shopify) | não | sim |
+| Mudar o kit | não | sim |
+| Apagar no WordPress, merge no GitHub, ver passwords dos clientes | ninguém | ninguém |
+
+O nível gestor é uma credencial assinada pela WonderAds e presa a um computador. Para a pedir: `node scripts/nivel.mjs --identificador` e enviar o código a um gestor.
 
 ## Propor melhorias
 
-Um script que poupa tempo, uma skill que serve vários clientes, uma regra que evita um erro: no Claude, `/contribuir`.
+Um script que poupa tempo, uma skill que serve vários clientes, uma regra que evita um erro: no Claude, `/contribuir`. O Claude escreve convosco a proposta e faz um zip sem passwords nem nada dos clientes, que se envia a um gestor. Uma ideia sem ficheiros também conta: abrir uma [Issue](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/issues/new?template=proposta.md).
 
-1. O Claude mostra o que mudou no vosso kit e escreve convosco a proposta: o quê, porquê e como testar.
-2. Faz o zip da proposta nas Transferências, sem passwords nem nada dos clientes.
-3. Envia-se o zip ao técnico da equipa, por WhatsApp ou por email. O técnico experimenta-a e, com a conta do repositório e o GitHub CLI, abre um Pull Request com o `/contribuir`.
-
-Uma ideia sem ficheiros também conta: escrevê-la ao técnico da equipa ou abrir uma [Issue](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/issues/new?template=proposta.md).
-
-## O que acontece depois
-
-A Flowzi revê a proposta, adapta-a se for preciso e testa-a em Windows e em Mac com a bateria de testes do kit. Se entrar, sai numa versão nova, assinada, com as novidades escritas, e a Flowzi diz-vos em que versão entrou (no GitHub, o Pull Request ou a Issue fecha com esse número). Todos a recebem com `/actualizar`, e o Claude conta a cada pessoa o que há de novo.
-
-Uma proposta pode não entrar tal como veio: pode ficar para mais tarde ou entrar de outra forma. A Flowzi diz sempre porquê.
+A WonderAds revê, testa em Windows e em Mac e, se entrar, sai numa versão nova assinada. Todos a recebem com `/actualizar`.
 
 ## Regras
 
-- Nunca pôr aqui `.env`, passwords de aplicação, chaves (Shopify, Pixabay) nem tokens. O `/contribuir` recusa-os, mas a regra é de todos.
-- Nunca pôr dados de clientes: páginas, textos, fotografias, nomes, endereços de staging. Uma skill de cliente só se propõe numa versão geral, sem nada dele.
-- O `main` é sempre igual à última versão assinada: depois de juntar alterações, publica-se logo uma versão com `node scripts/assinar.mjs` (só no computador que tem a chave), senão o "Download ZIP" deixa de passar. As propostas vêm em ramos ou em zips.
-- `MANIFESTO.json`, `ASSINATURA` e `VERSAO` são a assinatura da versão. Não se alteram.
+- Nunca pôr aqui `.env`, passwords de aplicação, chaves (Shopify, Pixabay, GitHub) nem tokens.
+- Nunca pôr dados de clientes: páginas, textos, fotografias, nomes, endereços de staging.
+- O `main` é sempre igual à última versão assinada: depois de juntar alterações, publica-se logo uma versão com `node scripts/assinar.mjs` (só no computador que tem a chave).
+- `MANIFESTO.json`, `ASSINATURA` e `VERSAO` são a assinatura da versão. Não se alteram à mão.
 
 ## O que há neste repositório
 
-O `main` tem o kit tal como sai no zip, mais o que só existe aqui: este `README.md`, os modelos em `.github/` e o `.gitattributes`, que mantém os ficheiros iguais aos assinados também num clone em Windows.
-
-Dúvidas: Diogo Coutinho · diogo.coutinho@flowzi.pt · Flowzi
+O `main` tem o kit tal como sai no zip, mais o que só existe aqui: este `README.md`, os modelos em `.github/` e o `.gitattributes`.

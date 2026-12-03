@@ -8,6 +8,7 @@
 //      ... --copia <id>   volta a gravar uma cópia feita antes, em vez de criar outra (só se continuar em rascunho)
 import { pathToFileURL } from 'node:url';
 import { wp, exigirLigacao, paginaEmEdicao, modeloEmEdicao, nomeDoModelo, lerElementor, guardarCopia, contar, ligacoes, ficheiroDoCliente, site } from './wp.mjs';
+import { eGestor } from './nivel.mjs';
 
 exigirLigacao();
 const args = process.argv.slice(2);
@@ -38,7 +39,10 @@ if (modelo && tipoModelo === 'kit') {
   process.exit(1);
 }
 const elementos = lerElementor(original);
-if (!elementos.length) {
+// (20/11/2026) Um modelo do Elementor vazio (por exemplo um cabeçalho acabado de criar no Theme Builder)
+// recebe conteúdo com "todas" no próprio (--copia <o mesmo número>).
+const vazioPermitido = original.type === 'elementor_library' && args[1] === 'todas' && String(copiaAnterior) === String(original.id);
+if (!elementos.length && !vazioPermitido) {
   console.error(modelo
     ? `\n  O modelo ${id} (${nomeDoModelo(tipoModelo)}) não tem conteúdo Elementor.\n`
     : `\n  A página ${id} não tem conteúdo Elementor. Pode ser feita noutro construtor (WPBakery, Gutenberg).\n`);
@@ -73,33 +77,46 @@ if (n === '--listar') {
   process.exit(0);
 }
 
-const indice = Number(n) - 1;
-if (!(indice >= 0 && indice < elementos.length)) {
+// (19/11/2026) n = "todas" troca todas as secções de um modelo do Elementor pela lista do ficheiro
+// (export default [secções]); só no próprio modelo (--copia <o mesmo número>), para mudar quantas secções ele tem.
+const todas = n === 'todas';
+if (todas && !(modelo && String(copiaAnterior) === String(original.id))) {
+  console.error('\n  "todas" só se usa num modelo do Elementor, no próprio: node scripts/seccao.mjs <id> todas <ficheiro> --copia <id>\n');
+  process.exit(1);
+}
+const indice = todas ? 0 : Number(n) - 1;
+if (!todas && !(indice >= 0 && indice < elementos.length)) {
   console.error(`${modelo ? 'O modelo' : 'A página'} tem ${elementos.length} secções. Escolher um número entre 1 e ${elementos.length}.`);
   process.exit(1);
 }
 const mod = await import(pathToFileURL(ficheiroDoCliente(ficheiro)).href);
 const nova = mod.default;
-if (!nova?.elType) {
+if (todas ? !(Array.isArray(nova) && nova.length && nova.every((x) => x?.elType)) : !nova?.elType) {
   console.error('O ficheiro tem de fazer export default seccao(...), com as peças de scripts/elementor.mjs.');
   process.exit(1);
 }
 
 const copia = guardarCopia(original);
-const novos = elementos.map((el, i) => (i === indice ? nova : el));
+const novos = todas ? nova : elementos.map((el, i) => (i === indice ? nova : el));
 const definicoes = original.meta?._elementor_page_settings;
 
 // A cópia fica do mesmo tipo do original: página com página, artigo com artigo, cabeçalho com cabeçalho.
 const rota = modelo ? 'elementor_library' : original.type === 'post' ? 'posts' : 'pages';
 if (copiaAnterior) {
   const anterior = await wp(`wp/v2/${rota}/${copiaAnterior}?context=edit`);
-  if (anterior.status !== 'draft' || !/\[rascunho: secção/.test(anterior.title?.raw || '')) {
+  // Num modelo do Elementor (cabeçalho, rodapé), qualquer rascunho serve (por exemplo uma cópia feita à mão).
+  // No nível gestor, um modelo publicado também, mas só no próprio (--copia <o mesmo número>), com o sim
+  // da pessoa nesta conversa. Continua publicado; a tranca do wp.mjs não deixa despublicar.
+  const proprioPublicado = modelo && eGestor() && anterior.status === 'publish' && String(copiaAnterior) === String(original.id);
+  if (!proprioPublicado && (anterior.status !== 'draft' || (!/\[rascunho: secção/.test(anterior.title?.raw || '') && !(modelo && anterior.type === 'elementor_library')))) {
     console.error(`\n  ${copiaAnterior} não é uma cópia em rascunho feita pelo kit. Parei sem escrever.\n`);
     process.exit(1);
   }
 }
 const corpo = {
-  title: modelo ? `[rascunho: secção ${n} nova] ${original.title.raw}` : `${original.title.raw} [rascunho: secção ${n} nova]`,
+  // A gravar no próprio rascunho, o título fica como está.
+  title: copiaAnterior && String(copiaAnterior) === String(original.id) ? original.title.raw
+    : modelo ? `[rascunho: secção ${n} nova] ${original.title.raw}` : `${original.title.raw} [rascunho: secção ${n} nova]`,
   status: 'draft',
   meta: {
     _elementor_edit_mode: 'builder',
@@ -120,9 +137,10 @@ const l = ligacoes(pagina.id, rota === 'posts');
 console.log(`
   original        ${original.id} · ${modelo ? `modelo ${nomeDoModelo(tipoModelo)} · ` : ''}${original.status} · ${intacta ? (modelo ? 'intacto' : 'intacta') : (modelo ? 'ALTERADO, verificar' : 'ALTERADA, verificar')}
   cópia           ${pagina.id} · ${pagina.status}${modelo ? ` · ${nomeDoModelo(pagina.meta?._elementor_template_type || tipoModelo)} · sem condições, não aparece no site` : ''}
-  secção ${n}        antes: ${resumo(elementos[indice])}
+${todas ? `  secções         antes: ${elementos.length} · depois: ${nova.length}
+${nova.map((x, i) => `    ${i + 1}  ${resumo(x)}`).join('\n')}` : `  secção ${n}        antes: ${resumo(elementos[indice])}
                   depois: ${resumo(nova)}
-  outras secções  iguais ao original (${elementos.length - 1})
+  outras secções  iguais ao original (${elementos.length - 1})`}
   estado anterior ${copia.replace(/^.*[/\\]clientes[/\\]/, 'clientes/')}
 
   editar          ${l.editar}

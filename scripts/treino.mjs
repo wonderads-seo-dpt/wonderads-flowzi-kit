@@ -137,7 +137,7 @@ try {
 }
 mkdirSync(uploads, { recursive: true });
 const argumentos = [
-  // Versão fixa: o treino só muda quando a Flowzi actualiza o kit e volta a testar.
+  // Versão fixa: o treino só muda quando a WonderAds actualiza o kit e volta a testar.
   '-y', '@wp-playground/cli@3.1.57', 'server',
   `--blueprint=${resolve(raiz, 'treino', 'blueprint.json')}`, `--port=${PORTA}`, '--login',
   // Os ficheiros gerados (o CSS de cada página) ficam no disco, à vista de todos os processos do Playground.
@@ -183,5 +183,5 @@ while (Date.now() < limite) {
 }
 parar();
 const registoFinal = lerRegisto();
-console.error(`\n  Passaram 8 minutos sem resposta e o treino foi parado.\n  ${/ENOTFOUND|ETIMEDOUT|ECONNRESET|CERT|EPERM|EBUSY|ENOSPC/i.test(registoFinal) ? explicar(registoFinal) : 'A internet pode estar muito lenta: tentar outra vez numa rede melhor. Se voltar a acontecer, enviar as últimas linhas de treino/servidor.log à Flowzi.'}\n`);
+console.error(`\n  Passaram 8 minutos sem resposta e o treino foi parado.\n  ${/ENOTFOUND|ETIMEDOUT|ECONNRESET|CERT|EPERM|EBUSY|ENOSPC/i.test(registoFinal) ? explicar(registoFinal) : 'A internet pode estar muito lenta: tentar outra vez numa rede melhor. Se voltar a acontecer, enviar as últimas linhas de treino/servidor.log à WonderAds.'}\n`);
 process.exit(1);

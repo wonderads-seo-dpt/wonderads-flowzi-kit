@@ -36,7 +36,7 @@ try {
 } catch (e) {
   console.error(`\n  A autenticação falhou: ${e.message}`);
   console.error('  Voltar a correr node scripts/ligacao.mjs num terminal à parte, com o nome de utilizador (não o email) e a password de aplicação.');
-  console.error('  Se estiverem certos e continuar a falhar, o servidor pode estar a cortar a autenticação: enviar este erro à Flowzi.\n');
+  console.error('  Se estiverem certos e continuar a falhar, o servidor pode estar a cortar a autenticação: enviar este erro à WonderAds.\n');
   process.exit(1);
 }
 const caps = eu.capabilities || {};

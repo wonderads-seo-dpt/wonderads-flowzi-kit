@@ -9,8 +9,8 @@ Regras deste cliente. Valem por cima das gerais do `CLAUDE.md` da raiz, nunca co
 | Nome | `[nome comercial]` |
 | Sector | `[sector]` |
 | Site | `[url]` |
-| Plataforma | `[WordPress / Shopify]` |
-| Builder | `[Elementor / Gutenberg / tema Shopify]` |
+| Plataforma | `[WordPress / Shopify / GitHub]` |
+| Builder | `[Elementor / Gutenberg / tema Shopify / Astro, Next.js, HTML...]` |
 | Ambiente de teste | `[url de staging, ou "local"]` |
 | Quem aprova publicação | `[nome e papel]` |
 

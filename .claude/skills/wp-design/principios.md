@@ -2,7 +2,7 @@
 
 Lidos pelo `/wp-design`, pelo `/wp-replicar` e pelo `/wp-landing` antes de desenhar e antes de entregar. Servem para a página não parecer feita por uma máquina.
 
-Adaptado da skill `frontend-design` da Anthropic (github.com/anthropics/skills, licença Apache 2.0, em `LICENSE-frontend-design.txt`), traduzido para português e ajustado ao Elementor e às peças de `scripts/elementor.mjs` pela Flowzi em 15/10/2026.
+Adaptado da skill `frontend-design` da Anthropic (github.com/anthropics/skills, licença Apache 2.0, em `LICENSE-frontend-design.txt`), traduzido para português e ajustado ao Elementor e às peças de `scripts/elementor.mjs` pela WonderAds em 15/10/2026.
 
 ## Partir do assunto
 

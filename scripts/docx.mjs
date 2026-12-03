@@ -134,7 +134,7 @@ const desenhoLogo = () => `<w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w
   + `<pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${LOGO_CX}" cy="${LOGO_CY}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 
 // logo: o PNG que vai no topo (Buffer), ou nada.
-export function docx({ titulo = '', blocos = [], autor = 'Flowzi WP Kit', quando = new Date(), logo = null }) {
+export function docx({ titulo = '', blocos = [], autor = 'WonderAds WP Kit', quando = new Date(), logo = null }) {
   const ligacoes = new Map();
   const ordenadas = new Map();
   const rel = (url) => {

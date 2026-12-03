@@ -6,6 +6,7 @@
 // uso: node scripts/criar-pagina.mjs clientes/<cliente>/paginas/<slug>.mjs
 import { pathToFileURL } from 'node:url';
 import { wp, exigirLigacao, paginaEmEdicao, guardarCopia, exigirRascunho, contar, ligacoes, ficheiroDoCliente, registo, site, cliente } from './wp.mjs';
+import { eGestor } from './nivel.mjs';
 
 exigirLigacao();
 const ficheiro = process.argv[2];
@@ -65,7 +66,8 @@ if (alvo) {
 }
 reg.guardar(pagina.id);
 
-if (pagina.status !== 'draft') {
+// No nível gestor, uma página publicada fica publicada.
+if (!(pagina.status === 'draft' || (pagina.status === 'publish' && eGestor()))) {
   console.error(`\n  ATENÇÃO: a página ${pagina.id} ficou em "${pagina.status}". Passar a rascunho no painel e avisar.\n`);
   process.exit(1);
 }

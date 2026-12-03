@@ -28,7 +28,7 @@ Para cada correcção repetida, propor um sítio, e só um:
 | Tom, palavras proibidas, como o cliente fala | Secção Marca de `clientes/<cliente>/CLAUDE.md` |
 | Outra regra que vale para todas as páginas deste cliente | "Regras aprendidas" de `clientes/<cliente>/CLAUDE.md` |
 | Estrutura de um tipo de página ou artigo deste cliente | A skill do cliente para essa tarefa. Se ainda não existir, sugerir `/criar-skill` |
-| Um erro que acontece em qualquer cliente | Não se muda aqui. Propor com `/contribuir`, para a Flowzi actualizar o kit para todos |
+| Um erro que acontece em qualquer cliente | Não se muda aqui. Propor com `/contribuir`, para a WonderAds actualizar o kit para todos |
 | Uma preferência de uma só página | Não passa a regra. Dizer porquê |
 
 Mostrar o texto exacto a acrescentar, no sítio exacto. Gravar só depois do sim.

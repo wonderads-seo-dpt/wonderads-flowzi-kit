@@ -14,6 +14,10 @@ A pessoa do outro lado pode nunca ter usado um terminal. Falar em português cor
 
 Se `clientes/treino/` já existir, a pessoa está a voltar (por exemplo, no dia seguinte). Não repetir a explicação: dizer "Bem-vinda de volta" e ir directamente ao passo 3. No fim, avisar que o treino voltou limpo, porque fica parado quando o computador se desliga, e propor voltar a gravar as páginas que estão em `clientes/treino/paginas/` (`node scripts/criar-pagina.mjs` para cada uma). As páginas de clientes em staging não se perdem.
 
+## Vindo de uma pasta antiga do kit
+
+Se a pessoa disser que já tinha o kit noutra pasta (com clientes) e `clientes/` aqui estiver vazia: pedir o caminho da pasta antiga e correr `node scripts/migrar.mjs "<pasta antiga>"`. Copia os clientes, o cliente activo, a chave da Pixabay e as skills de clientes; a antiga não muda. Depois `/cliente` para confirmar e seguir para o passo 1.
+
 ## 0 · Onde vamos trabalhar
 
 Antes de tudo, perguntar, com estas quatro opções e nada mais:
@@ -25,19 +29,28 @@ Onde querem trabalhar?
 2. Um site de cliente, numa cópia de testes (staging)
 3. O site real que os clientes vêem (produção)
 4. Uma loja Shopify de cliente
+5. Um site em código, num repositório GitHub
+6. Outra plataforma (Wix, Webflow, HubSpot...) ou não sei em que está feito
 ```
 
 - **1:** seguir para o passo 1.
 - **2:** passar para `/cliente` (escolher ou criar o cliente) e depois `/wp-ligar`.
 - **3:** explicar que no site real o Claude só grava rascunhos: nunca publica, nunca apaga, nunca mexe no que já está publicado, e quem publica é sempre uma pessoa, no WordPress. Se for isso que querem, passar para `/cliente` e depois `/wp-ligar`, e ao ligar escolher a opção 2 (site real). Se houver staging, é sempre preferível.
 - **4:** explicar que na loja o Claude grava páginas e artigos escondidos (`/shopify-pagina`, `/shopify-artigo`), e que publicar, esconder ou apagar se faz com `/shopify-publicar`, que diz antes o que vai fazer e só avança com o sim da pessoa. Passar para `/cliente` e depois `/shopify-ligar`.
+- **5:** explicar que o Claude trabalha num ramo próprio e entrega por Pull Request; o site só muda quando uma pessoa fizer o merge no GitHub. Passar para `/cliente` e depois `/github-ligar`.
+- **6:** passar para `/cliente` e depois `/plataforma`, que descobre em que está feito o site, pesquisa se tem API e diz como se trabalha nele (ou se só dá pelo Claude no Chrome).
+
+Em qualquer opção, os passos 1 e 2 fazem-se na primeira vez (a máquina e a pasta). Só a opção 1 segue para o treino (passos 3 a 5).
 
 ## 1 · A máquina
+
+**Se o Claude ainda não abre neste computador**, a pessoa não está a ler isto: a instalação da primeira vez faz-se sem o Claude, com o instalador da pasta `instalar/` (Windows: botão direito em `instalar-windows.ps1` → Executar com o PowerShell; Mac: duplo clique em `instalar-mac.command`). Instala o Git, o Node.js, o Claude Code e, se quiser, o VS Code, e corre esta verificação no fim. Está explicado no início do `LEIA-ME.md`.
 
 Correr `node -v`.
 
 - Se `node` não for reconhecido, ou for inferior a 22: parar. Explicar passo a passo: abrir https://nodejs.org, botão da versão LTS, abrir o instalador (no Windows, o `.msi`) e seguir até ao fim; depois fechar o VS Code por completo (todas as janelas), voltar a abri-lo nesta pasta, escrever `claude` e `/comecar`. Um terminal novo dentro do mesmo VS Code não chega.
-- Se existir: correr `node scripts/verificar.mjs`, que confirma o resto do computador (pasta, disco, Git no Windows, porta do treino, internet).
+- Se existir: correr `node scripts/verificar.mjs`, que confirma o resto do computador: o sistema (Windows ou Mac), o Git, o Claude Code, o VS Code, o nível de acesso, a pasta, o disco, a porta do treino e a internet. Dizer à pessoa, numa linha, em que sistema está e qual é o nível deste computador (equipa, ou gestor).
+- Se faltarem programas e a pessoa preferir, correr o instalador do sistema dela (`instalar/instalar-windows.ps1` ou `instalar/instalar-mac.command`) num terminal à parte: instala só o que falta.
 
 Para cada linha `PROBLEMA`, pela ordem em que aparecem:
 
@@ -54,11 +67,12 @@ Se nenhum comando chegar a correr (erro de "bash", de shell ou de terminal antes
 Explicar em seis linhas, sem jargão. Esta é a pasta de trabalho para sempre: todos os clientes vivem aqui dentro.
 
 - `CLAUDE.md`: as regras da agência, que o Claude lê sempre que abre esta pasta.
-- `.claude/skills/`: as receitas. Cada uma chama-se com uma barra: `/cliente`, `/wp-ligar`, `/wp-landing`, `/wp-seccao`, `/wp-artigo`, `/wp-rever`, `/wp-briefing`, `/design`, `/wp-design`, `/wp-replicar`, `/shopify-ligar`, `/shopify-pagina`, `/shopify-artigo`, `/shopify-publicar`, `/criar-skill`, `/aprender`, `/seo`, `/actualizar`, `/contribuir`.
+- `.claude/skills/`: as receitas. Cada uma chama-se com uma barra: `/cliente`, `/wp-ligar`, `/wp-landing`, `/wp-seccao`, `/wp-artigo`, `/wp-rever`, `/wp-briefing`, `/design`, `/wp-design`, `/wp-replicar`, `/shopify-ligar`, `/shopify-pagina`, `/shopify-artigo`, `/shopify-publicar`, `/github-ligar`, `/github-pagina`, `/plataforma`, `/criar-skill`, `/aprender`, `/seo`, `/actualizar`, `/contribuir`.
 - `clientes/`: uma pasta por cliente, com a marca, as regras e as páginas dele. O treino é o primeiro.
-- `scripts/`: o que fala com o WordPress e com a Shopify. Ninguém precisa de os abrir.
+- `scripts/`: o que fala com o WordPress, a Shopify e o GitHub. Ninguém precisa de os abrir.
+- O nível deste computador: **equipa** (rascunhos, páginas escondidas, Pull Requests; páginas publicadas e o próprio kit não se mudam) ou **gestor**. Para pedir o nível gestor: `node scripts/nivel.mjs --identificador` e enviar o código a um gestor.
 - `treino/`: o WordPress de treino.
-- A barra de baixo do Claude diz sempre em que cliente se está e se é treino, staging, site real ou loja Shopify.
+- A barra de baixo do Claude diz sempre em que cliente se está, onde (treino, staging, site real, loja Shopify, repositório GitHub ou outra plataforma) e, num computador gestor, `GESTOR`.
 
 ## 3 · O WordPress de treino
 
@@ -66,7 +80,7 @@ Dizer: "Vou levantar um WordPress com Elementor só nesta máquina, para treinar
 
 Correr `node scripts/treino.mjs` com tempo limite de 10 minutos. O comando termina sozinho quando o WordPress está pronto e deixa-o a correr à parte, mesmo depois de fechar o Claude Code. Se já houver um a correr, reaproveita-o em segundos.
 
-Se não arrancar, a mensagem diz porquê e o que fazer (porta ocupada, internet, antivírus, OneDrive, disco cheio, cache do npm). Explicar passo a passo, fazer o que ela diz e voltar a correr `node scripts/treino.mjs` uma vez. Se falhar outra vez com a mesma mensagem, ou se ela mandar enviar à Flowzi, mostrar as últimas 20 linhas de `treino/servidor.log` e sugerir enviá-las à Flowzi.
+Se não arrancar, a mensagem diz porquê e o que fazer (porta ocupada, internet, antivírus, OneDrive, disco cheio, cache do npm). Explicar passo a passo, fazer o que ela diz e voltar a correr `node scripts/treino.mjs` uma vez. Se falhar outra vez com a mesma mensagem, ou se ela mandar enviar à WonderAds, mostrar as últimas 20 linhas de `treino/servidor.log` e sugerir enviá-las à WonderAds.
 
 ## 4 · Ligar
 

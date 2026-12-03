@@ -38,6 +38,8 @@ writeFileSync(join(raiz, MANIFESTO), bruto);
 writeFileSync(join(raiz, ASSINATURA), `${sign(null, bruto, createPrivateKey(readFileSync(chave))).toString('base64')}\n`);
 
 // O zip leva só os ficheiros assinados e o manifesto, dentro de flowzi-wonderads-kit/.
+// O nome técnico antigo fica de propósito: as instalações da equipa ainda com o /actualizar antigo só encontram zips
+// com este nome. Quando toda a equipa estiver numa versão de 12/2026 ou mais recente, pode passar a wonderads-kit.
 const temp = mkdtempSync(join(tmpdir(), 'kit-assinar-'));
 const pasta = join(temp, 'flowzi-wonderads-kit');
 try {

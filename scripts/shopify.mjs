@@ -60,7 +60,7 @@ async function pedir(url, opcoes) {
   try {
     r = await fetch(url, { ...opcoes, redirect: 'manual' });
   } catch (e) {
-    throw new Error(`Não consegui chegar a ${loja} (${e.cause?.code || e.message}). Confirmar a internet; se estiver bem, enviar este erro à Flowzi.`);
+    throw new Error(`Não consegui chegar a ${loja} (${e.cause?.code || e.message}). Confirmar a internet; se estiver bem, enviar este erro à WonderAds.`);
   }
   if (r.status >= 300 && r.status < 400) throw new Error(`A loja respondeu com um redireccionamento. O endereço gravado (${loja}) não é o certo: voltar a ligar com o xxx.myshopify.com da loja.`);
   return r;
@@ -81,7 +81,7 @@ async function obterToken() {
   if (!r.ok || !d.access_token) {
     throw new Error(r.status === 400 || r.status === 401
       ? `A Shopify recusou a chave da app (${r.status}: ${d.error_description || d.error || 'sem detalhe'}). Confirmar que a app está instalada nesta loja e que o Client ID e o secret foram copiados certos; depois voltar a ligar (/shopify-ligar).`
-      : `A Shopify não deu acesso (${r.status}). Enviar este erro à Flowzi.`);
+      : `A Shopify não deu acesso (${r.status}). Enviar este erro à WonderAds.`);
   }
   token = d.access_token;
   return token;
@@ -194,7 +194,7 @@ export async function gravar(nome, variaveis = {}) {
   if (res?.userErrors?.length) throw new Error(`A Shopify recusou: ${res.userErrors.map((e) => `${(e.field || []).join('.')} ${e.message}`.trim()).join('; ')}`);
   const coisa = res?.page || res?.article;
   if (coisa && coisa.isPublished !== false) {
-    throw new Error(`ATENÇÃO: ${coisa.title} ficou visível na loja (${coisa.id}). Escondê-la já no painel (${painel()}) e avisar a Flowzi.`);
+    throw new Error(`ATENÇÃO: ${coisa.title} ficou visível na loja (${coisa.id}). Escondê-la já no painel (${painel()}) e avisar a WonderAds.`);
   }
   return res;
 }

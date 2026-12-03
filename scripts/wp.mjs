@@ -3,6 +3,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync, realpathSync } from
 import { resolve, relative, isAbsolute } from 'node:path';
 import { raiz, activo, pastaDe } from './clientes.mjs';
 import { ambiente as ambienteDe, identidade } from './ambiente.mjs';
+import { eGestor } from './nivel.mjs';
 
 export { raiz };
 export const cliente = activo();
@@ -67,6 +68,18 @@ export const site = (WP_URL || '').replace(/\/+$/, '');
 // WP_E_STAGING e WP_LIVE só contam se estiverem escritos no .env do cliente (gravados pela pessoa ao ligar), nunca vindos do comando.
 export const ambiente = (url = site) => ambienteDe(url, doFicheiro.WP_E_STAGING, doFicheiro.WP_LIVE);
 
+// Publicar ou despublicar uma página, um artigo ou um modelo (só no nível gestor). Apagar continua bloqueado para todos.
+// tipo: 'pages' | 'posts' | 'elementor_library' · estado: 'publish' (publicar) ou 'draft' (despublicar, volta a rascunho).
+let estadoPedido = null;
+export async function mudarEstado(tipo, id, estado) {
+  if (!eGestor()) throw new Error('Bloqueado: publicar e despublicar são do nível gestor (node scripts/nivel.mjs).');
+  if (!['pages', 'posts', 'elementor_library'].includes(tipo) || !/^\d+$/.test(String(id)) || !['publish', 'draft'].includes(estado)) {
+    throw new Error('mudarEstado: tipo, número ou estado inválido.');
+  }
+  estadoPedido = { caminho: `wp/v2/${tipo}/${id}`, estado };
+  try { return await wp(`wp/v2/${tipo}/${id}`, { method: 'POST', body: { status: estado } }); } finally { estadoPedido = null; }
+}
+
 // A tranca do kit: só escreve páginas em rascunho, também no site real. Publicar, apagar ou mexer noutra coisa
 // pára aqui, seja qual for o pedido que chegou ao Claude.
 async function tranca(caminho, method, body) {
@@ -100,7 +113,8 @@ async function tranca(caminho, method, body) {
   if (method !== 'POST' || !pagina) {
     throw new Error(`Bloqueado: o kit não faz ${method} em ${limpo}. Só cria e altera páginas, artigos e modelos do Elementor em rascunho.`);
   }
-  if (body?.status !== 'draft') {
+  // O que já existe verifica-se abaixo (no nível gestor, uma página publicada altera-se); o que é novo nasce sempre em rascunho.
+  if (!pagina[2] && body?.status !== 'draft') {
     throw new Error(`Bloqueado: tentativa de gravar a página com estado "${body?.status ?? 'sem estado'}". O kit só grava em rascunho.`);
   }
   // Modelos do Elementor (cabeçalho, rodapé, secções guardadas): só cópias com o conteúdo. Onde aparecem no site
@@ -115,10 +129,28 @@ async function tranca(caminho, method, body) {
     }
     if (body.meta?._elementor_template_type === 'kit') throw new Error('Bloqueado: o Kit do Elementor (cores e letras de todo o site) não se altera pelo kit.');
   }
+  // Publicar e despublicar (nível gestor): só pelo mudarEstado() abaixo, e o pedido leva só o estado novo.
+  if (estadoPedido && estadoPedido.caminho === limpo) {
+    if (!eGestor()) throw new Error('Bloqueado: publicar e despublicar são do nível gestor.');
+    if (Object.keys(body || {}).join() !== 'status' || body.status !== estadoPedido.estado) throw new Error('Bloqueado: ao publicar ou despublicar, o kit só muda o estado.');
+    const actual = await wp(`wp/v2/${pagina[1]}/${pagina[2]}?context=edit`);
+    if (!['draft', 'publish', 'pending', 'private'].includes(actual.status)) throw new Error(`Bloqueado: o conteúdo ${pagina[2]} está em "${actual.status}".`);
+    if (modelo && actual.meta?._elementor_template_type === 'kit') throw new Error('Bloqueado: o Kit do Elementor não se altera pelo kit.');
+    return;
+  }
   if (pagina[2]) {
     const actual = await wp(`wp/v2/${pagina[1]}/${pagina[2]}?context=edit`);
-    if (actual.status !== 'draft') {
-      throw new Error(`Bloqueado: o conteúdo ${pagina[2]} está em "${actual.status}". O kit não altera nada que não esteja em rascunho.`);
+    // Nível gestor: uma página publicada altera-se e fica publicada. Mudar o estado só com mudarEstado(); apagar, ninguém.
+    if (actual.status === 'publish' && !eGestor()) {
+      throw new Error(`Bloqueado: o conteúdo ${pagina[2]} está publicado. No nível equipa o kit só altera rascunhos: fazer uma cópia em rascunho, ou pedir a um gestor.`);
+    }
+    if (actual.status === 'publish') {
+      if (body.status !== undefined && !['draft', 'publish'].includes(body.status)) throw new Error(`Bloqueado: o kit não despublica ("${body.status}"). Faz-se à mão, no WordPress.`);
+      delete body.status;
+    } else if (actual.status !== 'draft') {
+      throw new Error(`Bloqueado: o conteúdo ${pagina[2]} está em "${actual.status}". O kit só altera rascunhos e páginas publicadas.`);
+    } else if (body.status !== 'draft') {
+      throw new Error(`Bloqueado: o kit não publica. O rascunho ${pagina[2]} publica-se à mão, no WordPress.`);
     }
     if (modelo && actual.meta?._elementor_template_type === 'kit') throw new Error('Bloqueado: o Kit do Elementor (cores e letras de todo o site) não se altera pelo kit.');
   }
@@ -167,13 +199,13 @@ async function chamar(url, opcoes, repetir) {
     if (/CERT|SSL|TLS|SELF_SIGNED/i.test(codigo)) {
       throw new Error(onde === 'local'
         ? `O certificado https do site local ${host} não é aceite. Voltar a ligar o cliente (node scripts/ligacao.mjs) com o endereço começado por http:// em vez de https://.`
-        : `O certificado https de ${host} não é válido. Avisar quem gere o site e enviar este erro à Flowzi.`);
+        : `O certificado https de ${host} não é válido. Avisar quem gere o site e enviar este erro à WonderAds.`);
     }
     throw new Error(onde === 'treino'
       ? `O WordPress de treino não está a correr (o computador foi desligado ou reiniciado?). Escrever /comecar e escolher 1: volta limpo em poucos minutos, e as páginas regravam-se a partir de clientes/${cliente}/paginas/.`
       : onde === 'local'
         ? `O site local ${host} não está a responder. Abrir o programa onde ele está (por exemplo, o Local) e ligar o site.`
-        : `Não consegui chegar a ${host}. Confirmar a internet e o endereço do staging; se estiverem certos, enviar este erro à Flowzi.`);
+        : `Não consegui chegar a ${host}. Confirmar a internet e o endereço do staging; se estiverem certos, enviar este erro à WonderAds.`);
   }
   if (r.status >= 300 && r.status < 400) {
     throw Object.assign(new Error(`O site respondeu com um redireccionamento para ${r.headers.get('location') || 'outro endereço'}. O endereço gravado não é o certo: voltar a ligar o cliente (/wp-ligar) com o endereço para onde o browser vai parar.`), { redireccao: true });
@@ -236,7 +268,7 @@ export async function indice() {
   const subpasta = new URL(site).pathname.replace(/\/+$/, '');
   throw new Error(`O site não respondeu como um WordPress (código ${ultimo}). Confirmar o endereço.${subpasta
     ? ' Num staging feito por um plugin numa subpasta, o plugin pode estar a pedir login à entrada: ver "Staging numa subpasta" no LEIA-ME.'
-    : ' Se estiver certo, pode ser uma protecção do alojamento: enviar à Flowzi.'}`);
+    : ' Se estiver certo, pode ser uma protecção do alojamento: enviar à WonderAds.'}`);
 }
 
 export async function wp(caminho, { method = 'GET', body, auth = true, ficheiro } = {}) {
@@ -250,7 +282,7 @@ export async function wp(caminho, { method = 'GET', body, auth = true, ficheiro 
     throw new Error(`${method} ${caminho} → o WordPress respondeu sem dados (${String(dados).slice(0, 80)}). Esperar uns segundos e tentar outra vez.`);
   }
   if (!r.ok && typeof dados === 'string' && /^\s*</.test(dados)) {
-    throw new Error(`O site não respondeu como um WordPress (código ${r.status}). Pode ser o endereço errado ou uma protecção do alojamento: confirmar o endereço e, se estiver certo, enviar à Flowzi.`);
+    throw new Error(`O site não respondeu como um WordPress (código ${r.status}). Pode ser o endereço errado ou uma protecção do alojamento: confirmar o endereço e, se estiver certo, enviar à WonderAds.`);
   }
   if (!r.ok) {
     const msg = dados?.message || String(dados).slice(0, 200);
@@ -334,8 +366,9 @@ export function guardarCopia(pagina) {
 }
 
 export function exigirRascunho(pagina) {
-  if (pagina.status !== 'draft') {
-    console.error(`\n  A página ${pagina.id} está em "${pagina.status}", não em rascunho. Parei sem escrever nada.\n`);
+  // No nível gestor, também páginas publicadas.
+  if (!(pagina.status === 'draft' || (pagina.status === 'publish' && eGestor()))) {
+    console.error(`\n  A página ${pagina.id} está em "${pagina.status}", não em rascunho${pagina.status === 'publish' ? ' (alterar publicadas é do nível gestor)' : ''}. Parei sem escrever nada.\n`);
     process.exit(1);
   }
 }

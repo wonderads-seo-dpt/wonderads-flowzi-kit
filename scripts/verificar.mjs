@@ -20,6 +20,38 @@ const problema = (nome, texto) => { linha('PROBLEMA', nome, texto); problemas.pu
 
 console.log('\n  Verificação do computador\n');
 
+// O sistema: os passos de instalação são diferentes no Windows e no Mac.
+const { release } = await import('node:os');
+const mac = process.platform === 'darwin';
+if (windows) ok('Sistema', `Windows (${release()}) · instalador: instalar/instalar-windows.ps1`);
+else if (mac) ok('Sistema', `macOS (${spawnSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).stdout.trim() || release()}) · instalador: instalar/instalar-mac.command`);
+else aviso('Sistema', `${process.platform}: o kit é testado em Windows e Mac; o resto pode funcionar, sem garantias.`);
+
+// Os programas de que o kit precisa (o Git) ou que ajudam (VS Code, Claude no Chrome).
+const versao = (cmd, args = ['--version']) => {
+  // No Windows o claude e o code são .cmd: só arrancam pela shell, com o comando inteiro numa só linha.
+  const r = windows ? spawnSync(`${cmd} ${args.join(' ')}`, { encoding: 'utf8', timeout: 15000, shell: true })
+    : spawnSync(cmd, args, { encoding: 'utf8', timeout: 15000 });
+  return r.status === 0 ? (r.stdout || '').trim().split('\n')[0] : '';
+};
+if (mac) {
+  const g = spawnSync('xcode-select', ['-p'], { encoding: 'utf8' }).status === 0 ? versao('git') : '';
+  if (g) ok('Git', g);
+  else problema('Git', 'falta. No Terminal: xcode-select --install, carregar em Instalar e voltar a correr esta verificação (ou correr instalar/instalar-mac.command).');
+}
+const cc = versao('claude');
+if (cc) ok('Claude Code', cc);
+else aviso('Claude Code', `não o encontro no PATH deste terminal. Se o Claude já está aberto, ignorar; senão, correr ${windows ? 'instalar/instalar-windows.ps1' : 'instalar/instalar-mac.command'}.`);
+const vs = versao('code');
+if (vs) ok('VS Code', vs);
+else aviso('VS Code', 'não encontrado (recomendado para trabalhar com o kit): https://code.visualstudio.com');
+aviso('Chrome', 'confirmar à mão que a extensão "Claude" (Anthropic) está instalada no Chrome: serve para plataformas sem API.');
+try {
+  const { nivel } = await import('./nivel.mjs');
+  const n = nivel();
+  ok('Nível', n.nivel === 'gestor' ? `GESTOR (${n.nome}, até ${n.validade})` : `equipa${n.problema ? ` (credencial inválida: ${n.problema})` : ''}`);
+} catch {}
+
 // Node
 const [maior] = process.versions.node.split('.').map(Number);
 if (maior >= 22) ok('Node.js', `v${process.versions.node}`);
@@ -79,7 +111,7 @@ if (windows) {
 
   if (corrigir) {
     if (!bash) console.log('\n  Não encontrei o Git neste computador. Instalar o Git para Windows (LEIA-ME, passo 1).');
-    else if (!definicoesOk) console.log(`\n  O ficheiro ${ficheiro} tem um erro e não lhe mexi. Enviar este texto à Flowzi.`);
+    else if (!definicoesOk) console.log(`\n  O ficheiro ${ficheiro} tem um erro e não lhe mexi. Enviar este texto à WonderAds.`);
     else {
       definicoes.env = { ...(definicoes.env || {}), CLAUDE_CODE_GIT_BASH_PATH: bash };
       mkdirSync(dirname(ficheiro), { recursive: true });
@@ -105,7 +137,7 @@ else {
   const nosso = await fetch('http://127.0.0.1:9400/wp-json/flowzi-treino/v1/credenciais', { signal: AbortSignal.timeout(5000) }).then((r) => r.ok).catch(() => false);
   if (nosso) ok('Porta 9400', 'o WordPress de treino já está a correr');
   else if (existsSync(join(raiz, 'treino', '.pid'))) aviso('Porta 9400', 'o WordPress de treino está a arrancar ou ficou preso. Se o /comecar não avançar, correr node scripts/treino.mjs --parar e tentar outra vez.');
-  else problema('Porta 9400', 'ocupada por outro programa. Reiniciar o computador; se continuar, enviar à Flowzi.');
+  else problema('Porta 9400', 'ocupada por outro programa. Reiniciar o computador; se continuar, enviar à WonderAds.');
 }
 
 // A internet: a primeira vez, o treino descarrega o WordPress e o Elementor.

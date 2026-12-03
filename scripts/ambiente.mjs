@@ -42,3 +42,12 @@ export function lojaShopify(texto) {
   const dominio = t.match(/^(?:https?:\/\/)?([a-z0-9][a-z0-9-]*)\.myshopify\.com(?:[/:?#]|$)/);
   return dominio ? `${dominio[1]}.myshopify.com` : '';
 }
+
+// Um repositório GitHub, como vier: github.com/dono/repo, https://github.com/dono/repo(.git), git@github.com:dono/repo.git
+// ou o endereço de uma página do repositório (…/tree/main). Devolve dono/repo, ou '' se não for um repositório GitHub.
+export function repoGithub(texto) {
+  const t = String(texto || '').trim().replace(/\s/g, '');
+  const m = t.match(/^(?:https?:\/\/)?(?:www\.)?github\.com[/:]([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?(?:[/?#].*)?$/i)
+    || t.match(/^git@github\.com:([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?$/i);
+  return m && !/^\.+$/.test(m[2]) ? `${m[1]}/${m[2]}` : '';
+}

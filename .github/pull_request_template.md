@@ -16,4 +16,4 @@
 - [ ] Sem páginas, textos ou dados de clientes.
 - [ ] Não mexe em `MANIFESTO.json`, `ASSINATURA` nem `VERSAO`.
 
-A Flowzi revê, testa em Windows e em Mac e, se entrar, publica-a numa versão nova. Este Pull Request não se junta ao `main` aqui: fecha com o número da versão em que entrou.
+A WonderAds revê, testa em Windows e em Mac e, se entrar, publica-a numa versão nova. Este Pull Request não se junta ao `main` aqui: fecha com o número da versão em que entrou.

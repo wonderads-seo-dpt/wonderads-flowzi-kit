@@ -1,10 +1,56 @@
-# Flowzi × WonderAds · Kit WordPress
+# Kit WonderAds
 
-A pasta de trabalho da WonderAds com o Claude Code. Fica no vosso computador para sempre e todos os clientes vivem aqui dentro. As páginas saem sempre em rascunho, num WordPress de treino, num staging ou no site real do cliente, e quem publica é sempre uma pessoa.
+A pasta de trabalho da WonderAds com o Claude Code. Fica no vosso computador para sempre e todos os clientes vivem aqui dentro. Trabalha em WordPress, Shopify, sites em código no GitHub e, com `/plataforma`, noutras plataformas.
+
+**Começar:** abrir o ficheiro `COMECE-AQUI.html` (duplo clique, abre no browser). Pergunta se é Windows ou Mac e se é a primeira vez ou se já há uma versão antiga, e mostra só os passos certos. O resumo está a seguir.
 
 ---
 
-## Instalar no Windows, uma vez por computador
+## Primeira vez neste computador
+
+1. **Descarregar** o zip da última versão (GitHub da equipa, em Releases → Assets, ou o zip que a WonderAds enviou).
+2. **Extrair** para a pasta pessoal: `C:\Users\<nome>` no Windows, `~` no Mac. Nunca no OneDrive nem no iCloud.
+3. **Correr o instalador**, que vê o que falta e instala só isso (Git, Node.js, Claude Code e, se quiserem, o VS Code):
+   - **Windows:** abrir o PowerShell, escrever `powershell -ExecutionPolicy Bypass -File ` (com o espaço no fim), arrastar para a janela o ficheiro `instalar\instalar-windows.ps1` e carregar em Enter.
+   - **Mac:** abrir o Terminal, escrever `bash ` (com o espaço no fim), arrastar para a janela o ficheiro `instalar/instalar-mac.command` e carregar em Enter.
+4. À pergunta «Já tinha o kit noutra pasta?», responder `n`. No fim, a verificação deve dizer «Tudo pronto».
+5. Abrir a pasta no VS Code (File → Open Folder), abrir um terminal (Terminal → New Terminal), escrever `claude` e depois `/comecar`.
+
+## Já tenho uma versão antiga (mesmo uma que não faz `/actualizar`)
+
+Não se actualiza a pasta antiga: instala-se a nova **ao lado** e traz-se o vosso trabalho para lá.
+
+1. Descarregar e extrair a versão nova para uma pasta **com outro nome** (por exemplo `kit-wonderads-novo`). Não apagar a antiga.
+2. Correr o instalador, como acima. À pergunta «Já tinha o kit noutra pasta?», responder `s` e arrastar a **pasta antiga** para a janela.
+3. Abrir a pasta nova no VS Code, `claude`, e `/cliente`: devem aparecer todos os clientes. As ligações continuam a funcionar.
+4. Quando estiver tudo bem, a pasta antiga pode apagar-se à mão.
+
+**O que passa da antiga para a nova** (é o que é vosso; o resto é do kit e vem novo no zip):
+
+| Da pasta antiga | O que é |
+|---|---|
+| `clientes/` (inteira) | os clientes: marca, regras, páginas, artigos, cópias, notas e a ligação (`.env`) de cada um |
+| `.cliente` | o cliente activo |
+| `.env.pixabay` | a chave da Pixabay, se existir |
+| `.claude/skills/<cliente>-...` | as skills próprias de clientes (as do kit vêm novas) |
+| `CLAUDE.local.md`, `local/`, `.claude/settings.local.json` | regras e autorizações deste computador, se existirem |
+| `plataformas/*.md` | o que se aprendeu sobre plataformas |
+
+Quem preferir sem o instalador: na pasta nova, `node scripts/migrar.mjs "<pasta antiga>"` faz a mesma cópia (não muda a antiga; com `--substituir`, volta a copiar por cima). Também se pode copiar à mão a lista acima. Os ficheiros que começam por ponto estão escondidos: no Windows, Explorador → Ver → Mostrar → Itens ocultos; no Mac, `Cmd + Shift + .` no Finder.
+
+O nível gestor não está em nenhuma das pastas (vive em `~/.wonderads-kit/`): no mesmo computador continua a valer.
+
+## Níveis de acesso
+
+Cada computador tem um nível, que aparece na barra de baixo do Claude (`node scripts/nivel.mjs` para o ver):
+
+- **Equipa** (o normal): rascunhos no WordPress, páginas escondidas na Shopify, Pull Requests no GitHub. Não altera páginas já publicadas, não publica e não muda o próprio kit.
+- **Gestor:** também altera páginas publicadas, publica e despublica no WordPress (`node scripts/publicar.mjs`) e na Shopify, e muda o kit. Faz o que se pede sem perguntas e diz no fim o que fez. Para o pedir: `node scripts/nivel.mjs --identificador` e enviar o código a um gestor, que devolve um ficheiro para instalar com `node scripts/nivel.mjs --instalar <ficheiro>`.
+- **Ninguém**, em nenhum nível: apagar no WordPress, fazer merge no GitHub, ver as passwords dos clientes.
+
+---
+
+## Instalar no Windows à mão (se o instalador falhar)
 
 Fazer por esta ordem. Os comandos copiam-se dos blocos cinzentos tal como estão.
 
@@ -127,10 +173,10 @@ O Claude Code procura o Git em `C:\Program Files\Git`. Se foi instalado noutra p
 $bash = (@("$env:ProgramFiles\Git\bin\bash.exe", "$env:LOCALAPPDATA\Programs\Git\bin\bash.exe", "$env:USERPROFILE\scoop\apps\git\current\bin\bash.exe", 'D:\Git\bin\bash.exe', 'D:\Program Files\Git\bin\bash.exe') + @(Get-Command git -All -ErrorAction SilentlyContinue | ForEach-Object { Join-Path (Split-Path (Split-Path $_.Source)) 'bin\bash.exe' })) | Where-Object { Test-Path $_ } | Select-Object -First 1
 $f = "$env:USERPROFILE\.claude\settings.json"; $s = $null; $ok = $true
 if (Test-Path $f) { $raw = Get-Content $f -Raw -Encoding UTF8; if ($raw -and $raw.Trim()) { try { $s = $raw | ConvertFrom-Json -ErrorAction Stop } catch { $ok = $false } } }
-if (-not $bash) { 'Não encontrei o Git. Instalar o Git para Windows (passo 1) e repetir.' } elseif (-not $ok) { 'O ficheiro de definições do Claude tem um erro. Não mexi em nada: enviar este print à Flowzi.' } else { if (-not $s) { $s = New-Object PSObject }; if (-not $s.env) { $s | Add-Member -NotePropertyName env -NotePropertyValue (New-Object PSObject) -Force }; $s.env | Add-Member -NotePropertyName CLAUDE_CODE_GIT_BASH_PATH -NotePropertyValue $bash -Force; New-Item -ItemType Directory -Force -Path (Split-Path $f) | Out-Null; [IO.File]::WriteAllText($f, ($s | ConvertTo-Json -Depth 20)); "Feito. O Claude Code passa a usar $bash" }
+if (-not $bash) { 'Não encontrei o Git. Instalar o Git para Windows (passo 1) e repetir.' } elseif (-not $ok) { 'O ficheiro de definições do Claude tem um erro. Não mexi em nada: enviar este print à WonderAds.' } else { if (-not $s) { $s = New-Object PSObject }; if (-not $s.env) { $s | Add-Member -NotePropertyName env -NotePropertyValue (New-Object PSObject) -Force }; $s.env | Add-Member -NotePropertyName CLAUDE_CODE_GIT_BASH_PATH -NotePropertyValue $bash -Force; New-Item -ItemType Directory -Force -Path (Split-Path $f) | Out-Null; [IO.File]::WriteAllText($f, ($s | ConvertTo-Json -Depth 20)); "Feito. O Claude Code passa a usar $bash" }
 ```
 
-Fechar o VS Code por completo, abrir outra vez e escrever `claude`. Se aparecer "Não encontrei o Git", procurar no menu Iniciar "Git Bash", botão direito → Abrir localização do ficheiro, e enviar o print dessa pasta à Flowzi.
+Fechar o VS Code por completo, abrir outra vez e escrever `claude`. Se aparecer "Não encontrei o Git", procurar no menu Iniciar "Git Bash", botão direito → Abrir localização do ficheiro, e enviar o print dessa pasta à WonderAds.
 
 **6. O login abre o browser errado ou a conta errada**
 
@@ -144,7 +190,7 @@ Voltar ao terminal e carregar em `c`: copia o link de entrada. Colá-lo no brows
 | O `/comecar` não aparece | A pasta aberta no VS Code não é a certa. File → Open Folder e abrir a que tem o `CLAUDE.md` |
 | `/comecar` escrito e o terminal diz "não é reconhecido" | Está a escrever no PowerShell, não no Claude. Escrever primeiro `claude` e Enter, e só depois `/comecar` |
 | Aviso da Firewall do Windows sobre o Node.js | Pode-se carregar em Cancelar. O WordPress de treino só é usado neste computador |
-| Um script do kit dá erro | Se a mensagem disser o que fazer, fazer isso. Se não, enviar o erro completo à Flowzi |
+| Um script do kit dá erro | Se a mensagem disser o que fazer, fazer isso. Se não, enviar o erro completo à WonderAds |
 
 ---
 
@@ -211,8 +257,8 @@ flowzi-wonderads-kit/
 |---|---|
 | `/comecar` | Primeira vez: confirma a máquina, explica a pasta, levanta o WordPress de treino |
 | `/cliente` | Mostra o cliente activo, muda de cliente ou cria um novo |
-| `/actualizar` | Instala a versão nova do kit (do GitHub ou do zip da Flowzi), sem tocar nos clientes |
-| `/contribuir` | Propõe à Flowzi uma melhoria vossa (script, skill ou regra), para ficar para todos |
+| `/actualizar` | Instala a versão nova do kit (do GitHub ou do zip da WonderAds), sem tocar nos clientes |
+| `/contribuir` | Propõe à WonderAds uma melhoria vossa (script, skill ou regra), para ficar para todos |
 | `/wp-ligar` | Liga o cliente ao staging dele e lê a versão, o builder e a marca |
 | `/wp-briefing` | Faz as perguntas certas antes de uma página, quando o pedido vem vago |
 | `/wp-landing` | Faz uma página nova em Elementor (ou em blocos, num site sem Elementor) e grava em rascunho |
@@ -259,7 +305,7 @@ O `/comecar` deixa um WordPress com Elementor a correr só neste computador, em 
 
 ## Quando o Claude pede licença
 
-O Claude pergunta, em inglês, antes de escrever ficheiros ou de gravar no WordPress ("Do you want to proceed?"). Ler o que ele vai fazer e escolher "1. Yes". Se a acção for publicar ou apagar sem o terem pedido (na loja, só pelo /shopify-publicar, depois do vosso sim), ou mexer noutra coisa que não a página pedida, escolher "No" e avisar a Flowzi. Num cliente ligado ao site real, cada gravação vem com um "Aviso do kit" que diz o endereço: confirmar que é mesmo esse site. Evitar "Yes, and don't ask again" nas primeiras semanas.
+O Claude pergunta, em inglês, antes de escrever ficheiros ou de gravar no WordPress ("Do you want to proceed?"). Ler o que ele vai fazer e escolher "1. Yes". Se a acção for publicar ou apagar sem o terem pedido (na loja, só pelo /shopify-publicar, depois do vosso sim), ou mexer noutra coisa que não a página pedida, escolher "No" e avisar a WonderAds. Num cliente ligado ao site real, cada gravação vem com um "Aviso do kit" que diz o endereço: confirmar que é mesmo esse site. Evitar "Yes, and don't ask again" nas primeiras semanas.
 
 Algumas acções vêm com um "Aviso do kit" antes da pergunta: mudar as regras, os scripts ou as skills do kit, correr outros programas, apagar pastas. Lê-se o aviso e confirma-se só se for mesmo isso que se quer. O que o kit não deixa fazer de todo é ler ou mudar pela shell as passwords dos clientes (os `.env`) e usar o Shopify CLI.
 
@@ -269,7 +315,7 @@ Quando o Claude altera uma página que já existia, o Elementor pode continuar a
 
 ## Sites com palavra-passe à entrada
 
-Alguns stagings (é comum no WP Engine) pedem uma password antes de mostrar o site. O kit ainda não liga a estes sites: o `/wp-ligar` pára e avisa. Nesse caso, falar com a Flowzi.
+Alguns stagings (é comum no WP Engine) pedem uma password antes de mostrar o site. O kit ainda não liga a estes sites: o `/wp-ligar` pára e avisa. Nesse caso, falar com a WonderAds.
 
 ## Staging numa subpasta
 
@@ -277,7 +323,7 @@ Quando o alojamento não deixa criar subdomínios, o staging pode ser feito por 
 
 Em cada gravação, o kit confirma que quem responde é o WordPress da subpasta e não o site real ao lado; se for o site real, pára sem escrever.
 
-Alguns plugins de staging (o WP Staging, por exemplo) pedem login à entrada do staging, e o kit não passa essa porta: o `/wp-ligar` diz que "o site não respondeu como um WordPress". Nesse caso, quem gere o site desliga essa protecção nas definições do plugin, ou fala-se com a Flowzi.
+Alguns plugins de staging (o WP Staging, por exemplo) pedem login à entrada do staging, e o kit não passa essa porta: o `/wp-ligar` diz que "o site não respondeu como um WordPress". Nesse caso, quem gere o site desliga essa protecção nas definições do plugin, ou fala-se com a WonderAds.
 
 ## Cliente sem staging: no site real, só rascunhos
 
@@ -341,7 +387,7 @@ Antes, pedir a quem gere o site do cliente: o endereço do staging (a cópia de 
 | Não há password de produção | A password de aplicação só se cria no staging. Sem ela, nenhum pedido chega ao site real |
 | Os scripts recusam produção não confirmada | Um endereço sem `staging`, `stg` ou `dev` num subdomínio ou numa subpasta não recebe escrita. Um staging com outro nome, ou o site real em modo só rascunhos, só o confirma a pessoa, ao ligar. Antes de gravar, o kit confirma que responde o WordPress do staging e não o site real |
 | Os scripts só gravam rascunhos | Em qualquer site, também no real: publicar, apagar, mexer em plugins ou em páginas publicadas pára no script. Na Shopify, tudo entra escondido; publicar, esconder e apagar só com `/shopify-publicar`, depois do vosso sim |
-| O kit só se actualiza com zips assinados | O `/actualizar` confirma a assinatura (Flowzi ou WonderAds) e recusa qualquer outro zip, mesmo que alguém o peça ao Claude |
+| O kit só se actualiza com zips assinados | O `/actualizar` confirma a assinatura (WonderAds) e recusa qualquer outro zip, mesmo que alguém o peça ao Claude |
 | O Claude pede licença e há uma guarda | Gravar no WordPress pergunta sempre antes. A guarda do kit avisa e pede confirmação, mesmo em modo automático, antes de mudar o kit ou de falar com o WordPress por fora dos scripts, e não deixa ler as passwords |
 | O utilizador é Editor | O kit avisa se a ligação for de um administrador. Um Editor não instala plugins nem muda temas, e a password revoga-se num clique |
 | Uma pessoa publica | O rascunho só fica público quando alguém carrega em Publicar no WordPress |
@@ -362,17 +408,17 @@ Para o pôr no Drive: `node scripts/documento.mjs <número> --drive`. Com o Goog
 
 ## Actualizar e propor melhorias
 
-O kit vive no GitHub, em https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit. Não é preciso conta nem instalar nada: o Claude vê lá as versões sozinho. Cada versão sai lá assinada, pela Flowzi ou pela WonderAds (com `node scripts/assinar.mjs`, no computador que tem a chave).
+O kit vive no GitHub, em https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit. Não é preciso conta nem instalar nada: o Claude vê lá as versões sozinho. Cada versão sai lá assinada, pela WonderAds (com `node scripts/assinar.mjs`, no computador que tem a chave).
 
 **Actualizar.** Ao abrir o Claude, ele avisa quando há uma versão nova e diz o que traz; a barra de baixo mostra `versão nova: /actualizar`. Escreve-se `/actualizar`: o Claude vai buscar a versão, mostra a nova e a instalada e, com a confirmação, instala. Os clientes, as ligações e as páginas ficam como estão. No fim, sair do Claude (`/exit`) e voltar a entrar.
 
 Se o Claude disser que não consegue ver o GitHub (sem rede, por exemplo), mostra o link das Releases. Abri-lo no browser, descarregar o `flowzi-wonderads-kit-<versão>.zip` (em Assets, não o "Source code") para as Transferências, sem lhe mudar o nome, e voltar a escrever `/actualizar`.
 
-O kit só instala versões assinadas pela Flowzi ou pela WonderAds. Se disser que o zip não é assinado, ou que não bate certo, não se instala: descarrega-se outra vez do GitHub ou pede-se o zip à Flowzi. Um zip que a Flowzi envie por email ou WhatsApp continua a servir: guarda-se nas Transferências e escreve-se `/actualizar`.
+O kit só instala versões assinadas pela WonderAds. Se disser que o zip não é assinado, ou que não bate certo, não se instala: descarrega-se outra vez do GitHub ou pede-se o zip à WonderAds. Um zip que a WonderAds envie por email ou WhatsApp continua a servir: guarda-se nas Transferências e escreve-se `/actualizar`.
 
 **Propor melhorias.** Um script que poupa tempo, uma skill que serve vários clientes, uma regra que evita um erro: escreve-se `/contribuir`. O Claude mostra o que mudou no vosso kit, escreve convosco o que é, porquê e como testar, e faz um zip da proposta nas Transferências, sem passwords nem nada dos clientes. Depois, manda-se esse zip ao técnico da equipa, por WhatsApp ou por email. O técnico experimenta-a e, com a conta do repositório e o GitHub CLI, faz `/contribuir`, que abre um Pull Request (o Claude pergunta antes).
 
-A Flowzi testa em Windows e em Mac e, se a proposta entrar, publica uma versão nova, que todos recebem com `/actualizar`. Até lá, a mudança fica só no vosso kit, e a actualização seguinte substitui-a pela versão oficial: um script novo que não entrou desaparece do kit, mas fica no zip da proposta.
+A WonderAds testa em Windows e em Mac e, se a proposta entrar, publica uma versão nova, que todos recebem com `/actualizar`. Até lá, a mudança fica só no vosso kit, e a actualização seguinte substitui-a pela versão oficial: um script novo que não entrou desaparece do kit, mas fica no zip da proposta.
 
 **Só da primeira vez**, num kit anterior a 15/10/2026 (que ainda não tem o `/actualizar`):
 
@@ -385,4 +431,4 @@ Daí em diante, é sempre `/actualizar`.
 
 ---
 
-Dúvidas: Diogo Coutinho · diogo.coutinho@flowzi.pt · Flowzi
+Dúvidas: Diogo Coutinho · diogo.coutinho@flowzi.pt · WonderAds

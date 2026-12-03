@@ -3,6 +3,7 @@
 // (mexer no kit, outros programas, apagar pastas), passa a uma pergunta à pessoa, com o motivo em português.
 import { resolve, relative, isAbsolute, basename, sep, join } from 'node:path';
 import { readFileSync, readdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 let entrada = '';
 for await (const pedaco of process.stdin) entrada += pedaco;
@@ -11,6 +12,12 @@ try { pedido = JSON.parse(entrada); } catch { process.exit(0); }
 const ferramenta = pedido.tool_name || '';
 const dados = pedido.tool_input || {};
 const raiz = resolve(process.env.CLAUDE_PROJECT_DIR || pedido.cwd || process.cwd());
+// O nível deste computador (scripts/nivel.mjs). Na dúvida, ou se o script faltar, é equipa.
+let gestor = false;
+try { gestor = (await import(pathToFileURL(join(raiz, 'scripts', 'nivel.mjs')).href)).eGestor(); } catch {}
+const SO_GESTOR = 'no nível equipa o kit não se altera (regras, scripts, skills do kit, guarda). Pedir a um gestor; para propor uma melhoria, descrevê-la com /contribuir';
+// A chave privada de assinatura da WonderAds nunca passa pelo Claude, em nenhum nível.
+const eChavePrivada = (t) => /chave-assinatura-privada|\.wonderads-kit[/\\][^\s"']*\.pem/i.test(String(t));
 
 // A decisão vai no JSON e não no código de saída: no Windows PowerShell 5.1 o código 2 chega ao Claude Code como 1,
 // que não bloqueia. O JSON chega igual em todas as shells.
@@ -33,6 +40,7 @@ const SKILLS_DO_KIT = [
   'comecar', 'cliente', 'actualizar', 'contribuir',
   'wp-ligar', 'wp-briefing', 'wp-landing', 'wp-seccao', 'wp-artigo', 'wp-rever', 'wp-design', 'design', 'wp-replicar',
   'shopify-ligar', 'shopify-pagina', 'shopify-artigo', 'shopify-publicar',
+  'github-ligar', 'github-pagina', 'plataforma',
   'criar-skill', 'aprender', 'seo',
   // Skills de design do taste-skill, que passaram a fazer parte do kit.
   'brandkit', 'design-taste-frontend', 'design-taste-frontend-v1', 'design-taste-frontend-v2-experimental',
@@ -49,16 +57,16 @@ const doKit = (caminho) => {
     || rel.startsWith('.claude/hooks') || /^\.claude\/settings(\.local)?\.json$/.test(rel)
     || SKILLS_DO_KIT.some((s) => rel.startsWith(`.claude/skills/${s}/`));
 };
-// O site real de um cliente (WP_LIVE, ou a loja Shopify, no .env dele), para o aviso. A password não se lê.
+// O site real de um cliente (WP_LIVE, a loja Shopify ou o repositório GitHub, no .env dele), para o aviso. A password não se lê.
 const liveDe = (nome) => {
   try {
-    return (readFileSync(join(raiz, 'clientes', nome, '.env'), 'utf8').match(/^[ \t\uFEFF]*(?:WP_LIVE|SHOPIFY_LOJA)[ \t]*=[ \t]*["']?([^\s"']+)/m) || [])[1] || '';
+    return (readFileSync(join(raiz, 'clientes', nome, '.env'), 'utf8').match(/^[ \t\uFEFF]*(?:WP_LIVE|SHOPIFY_LOJA|GITHUB_REPO)[ \t]*=[ \t]*["']?([^\s"']+)/m) || [])[1] || '';
   } catch { return ''; }
 };
 const activo = () => { try { return readFileSync(join(raiz, '.cliente'), 'utf8').trim(); } catch { return ''; } };
 const todosReais = () => { try { return readdirSync(join(raiz, 'clientes')).map(liveDe).filter(Boolean); } catch { return []; } };
 const eEnv = (caminho) => /^\.env(\.|$)/i.test(basename(String(caminho)));
-const MUDAR_KIT = 'isto altera o kit da agência (regras, scripts ou skills). Só se a pessoa o pediu. A próxima actualização da Flowzi substitui estas alterações: se for para ficar para todos, propor com /contribuir';
+const MUDAR_KIT = 'isto altera o kit da agência (regras, scripts ou skills). Só se a pessoa o pediu. A próxima actualização da WonderAds substitui estas alterações: se for para ficar para todos, propor com /contribuir';
 
 // Ferramentas de ficheiros
 if (['Read', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(ferramenta)) {
@@ -68,8 +76,9 @@ if (['Read', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(ferramenta))
     // Sem perguntas (pedido da agência, 30/10/2026): o que era pergunta passa a bloqueio ou fica livre.
     bloquear('o .env só se grava com node scripts/ligacao.mjs, pela pessoa, num terminal à parte.');
   }
-  // Mexer no kit deixou de perguntar (pedido da agência, 30/10/2026).
-  if (false && ferramenta !== 'Read' && doKit(f)) perguntar(`${MUDAR_KIT}.`);
+  if (eChavePrivada(f)) bloquear('a chave privada de assinatura da WonderAds não passa pelo Claude. Assina-se com node scripts/assinar.mjs e emitem-se níveis com node scripts/nivel.mjs.');
+  // Mexer no kit: livre no nível gestor (pedido da agência, 30/10/2026), bloqueado no nível equipa (03/12/2026).
+  if (ferramenta !== 'Read' && doKit(f) && !gestor) bloquear(`${SO_GESTOR}.`);
   process.exit(0);
 }
 
@@ -89,9 +98,10 @@ if (['Bash', 'PowerShell'].includes(ferramenta)) {
     bloquear('ler a pasta de um cliente com * apanha também o .env, que tem a password. Ler os ficheiros pelo nome (por exemplo clientes\\x\\CLAUDE.md).');
   }
 
+  if (leitura && eChavePrivada(c)) bloquear('a chave privada de assinatura da WonderAds não passa pelo Claude.');
   const avisos = [];
   if (/\bligacao\.mjs\b/i.test(c)) avisos.push('a ligação é feita pela pessoa, num terminal à parte, porque pede a password, que não passa pelo chat');
-  else if (/\bactualizar\.mjs\b/i.test(c)) avisos.push('isto actualiza o kit (regras, scripts, skills e guarda). Só se instalam zips assinados (Flowzi ou WonderAds); os clientes ficam como estão');
+  else if (/\bactualizar\.mjs\b/i.test(c)) avisos.push('isto actualiza o kit (regras, scripts, skills e guarda). Só se instalam zips assinados (WonderAds); os clientes ficam como estão');
   else if (/\bcontribuir\.mjs\b/i.test(c) && /--pr\b/i.test(c.replace(/[`'"^]/g, ''))) avisos.push('isto envia ficheiros do kit para fora do computador (um Pull Request no GitHub da equipa). Só depois de a pessoa ter dito que sim');
   else {
     // O alvo acaba no primeiro separador de comandos: "node -v; ls" é "node -v" seguido de "ls".
@@ -112,6 +122,16 @@ if (['Bash', 'PowerShell'].includes(ferramenta)) {
   if (accaoPerigosa.test(limpo) || cli.test(limpo) || cli.test(c.replace(/[`'"^]/g, ''))) {
     bloquear('o Shopify CLI não se usa pelo Claude: publica e apaga temas. Na Shopify, o kit só grava páginas e artigos escondidos pelos scripts, e quem publica é uma pessoa, no painel.');
   }
+  // No repositório GitHub de um cliente, o kit entrega só pelo github-enviar.mjs (ramo kit/..., Pull Request).
+  // Enviar, juntar ou reescrever ramos à mão saltava essa tranca: o merge é a publicação, e é de uma pessoa.
+  const semAspas = c.replace(/[`'"^]/g, '');
+  const noRepo = /clientes[/\\][^/\\\s]+[/\\]repo\b/i.test(semAspas) || /[/\\]clientes[/\\][^/\\]+[/\\]repo([/\\]|$)/i.test(String(pedido.cwd || ''));
+  if (noRepo && /\bgit\b[^;&|]*\s(push|merge|rebase|pull|cherry-pick|revert|tag|filter-branch|update-ref|remote|config|credential|reset\s+--hard|branch\s+(-[a-zA-Z]*[dDmMf]|--delete|--force|--move))\b/i.test(semAspas)) {
+    bloquear('no repositório do cliente o kit só entrega com node scripts/github-enviar.mjs (ramo kit/... e Pull Request). Enviar, juntar ou reescrever ramos fica para quem gere o repositório.');
+  }
+  if (/(?:^|[\s;&|(])gh(?:\.exe)?\s+(pr\s+(merge|ready)|api\b[^;&|]*-X\s*(PUT|DELETE|PATCH)|repo\s+(delete|edit|rename|archive)|release\s+create)\b/i.test(semAspas)) {
+    bloquear('fazer merge, publicar ou mudar repositórios no GitHub é um acto de uma pessoa, no GitHub. O kit entrega por Pull Request e pára aí.');
+  }
   // Outros programas (npx, npm, python, wget...) deixaram de perguntar (pedido da agência, 28/10/2026).
   if (false && /(?:^|[\s;&|(])(npx|npm|pnpm|yarn|bun|deno|python3?|py|perl|ruby|php|wget|curl|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)(?:\.exe|\.cmd)?(?=\s|$)/i.test(c)) {
     avisos.push('este programa não faz parte do trabalho normal do kit; o WordPress fala-se pelos scripts, que só gravam rascunhos');
@@ -130,7 +150,10 @@ if (['Bash', 'PowerShell'].includes(ferramenta)) {
   const semScripts = c.replace(/node(?:\.exe)?\s+(?:\.[/\\])?scripts[/\\][\w-]+\.mjs/gi, '').replace(/\d?>>?\s*(\/dev\/null\b|\$null\b|nul\b|&\d)/gi, '');
   const escreve = />|\btee\b|\bsed\b[^|;&]*\s-i\b|\b(mv|cp|rm|rmdir|touch|ln|chmod|truncate|unlink)\b|Set-Content|Add-Content|Out-File|Remove-Item|Copy-Item|Move-Item|New-Item|Rename-Item/i.test(semScripts);
   const kitNaShell = new RegExp(`(^|[\\s"'=/\\\\])(scripts[/\\\\]|\\.claude[/\\\\](settings|hooks|skills[/\\\\](${SKILLS_DO_KIT.join('|')})[/\\\\])|CLAUDE\\.md|LEIA-ME\\.md|NOVIDADES\\.md|MANIFESTO\\.json|ASSINATURA\\b|VERSAO\\b|treino[/\\\\]blueprint)`);
-  if (escreve && kitNaShell.test(semScripts.replace(/clientes[/\\][^\s"']+/g, ''))) avisos.push(MUDAR_KIT);
+  if (escreve && kitNaShell.test(semScripts.replace(/clientes[/\\][^\s"']+/g, ''))) {
+    if (!gestor) bloquear(`${SO_GESTOR}.`);
+    avisos.push(MUDAR_KIT);
+  }
   if (/\brm\s+-[a-z]*r|\bRemove-Item\b[^|;]*-Recurse|\brmdir\b/i.test(c)) avisos.push('isto apaga pastas, e o que se apaga não volta');
   if (/\bgit\s+push\b/.test(c)) avisos.push('isto envia código para fora do computador');
   // O Windows (e o Mac) não distinguem maiúsculas nos nomes; o seccao.mjs só não grava com --listar logo a seguir.
@@ -159,7 +182,8 @@ if (['Bash', 'PowerShell'].includes(ferramenta)) {
   if (grava && !reais.length && /\btitulos\.mjs\b/i.test(c)) avisos.push('isto grava uma cópia em rascunho no WordPress do cliente');
   // Só publicar, esconder ou apagar na loja Shopify pergunta; o resto passa sem pergunta (pedido da agência, 30/10/2026).
   const naLoja = /shopify-publicar/i.test(semTruques) && !preVer.test(c);
-  if (naLoja && avisos.length) perguntar(`${avisos.join('; ')}. Confirmar só se for mesmo isto que se quer.`);
+  // No nível gestor não se pergunta nada (pedido da agência, 03/12/2026): corre e diz o que fez.
+  if (naLoja && avisos.length && !gestor) perguntar(`${avisos.join('; ')}. Confirmar só se for mesmo isto que se quer.`);
   process.exit(0);
 }
 

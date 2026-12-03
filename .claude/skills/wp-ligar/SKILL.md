@@ -56,13 +56,13 @@ Correr `node scripts/ligar.mjs`. O script não escreve nada no WordPress. Mostra
 
 | Alerta | O que dizer |
 |---|---|
-| Password à entrada (Basic Auth, típico do WP Engine) | Este caminho ainda não funciona aqui. Avisar a Flowzi. Não tentar contornar |
+| Password à entrada (Basic Auth, típico do WP Engine) | Este caminho ainda não funciona aqui. Avisar a WonderAds. Não tentar contornar |
 | Ligado ao site real | O kit grava aqui só rascunhos. Lembrar que cada rascunho aparece no wp-admin do cliente e que quem publica é uma pessoa |
 | Parece produção (o endereço não tem staging, stg ou dev num subdomínio) | Os scripts lêem mas não escrevem aqui. A pessoa volta a correr `node scripts/ligacao.mjs` e escolhe 1 (staging com outro nome) ou 2 (site real, só rascunhos). Se for um staging, confirma o endereço quando ele perguntar. Se for o site real, pedir o endereço do staging |
 | Respondido por outro WordPress | O endereço da subpasta está a ser respondido pelo site real. Nada foi escrito. Confirmar o endereço exacto do staging com quem o criou e voltar a ligar |
 | Não respondeu como um WordPress, numa subpasta | O plugin de staging pode pedir login à entrada. Ver "Staging numa subpasta" no LEIA-ME; não tentar contornar |
 | Site local não responde | Abrir o Local (ou o programa onde está a cópia) e ligar o site |
-| Autenticação falhou | Confirmar o nome de utilizador (não o email) e a password de aplicação, e voltar a correr `ligacao.mjs`. Se estiverem certos, enviar o erro à Flowzi |
+| Autenticação falhou | Confirmar o nome de utilizador (não o email) e a password de aplicação, e voltar a correr `ligacao.mjs`. Se estiverem certos, enviar o erro à WonderAds |
 | Conta de administrador | Funciona, mas é mais arriscado: sugerir pedir um utilizador Editor e voltar a ligar quando houver |
 | Não pode editar páginas | Pedir o papel de Editor a quem gere o site |
 | O site não usa Elementor, ou o `_elementor_data` não está disponível | As páginas fazem-se em blocos do WordPress (`/wp-landing` explica como). Os artigos já eram em blocos |

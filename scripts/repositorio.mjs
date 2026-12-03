@@ -1,6 +1,6 @@
 // O repositório da equipa no GitHub: de onde vêm as versões novas do kit e para onde vão as propostas.
 // O nome vive só aqui. KIT_GITHUB_API e KIT_GH existem para os testes (uma API e um gh a fingir): seja qual for
-// a origem, o /actualizar só instala o que vier assinado (Flowzi ou WonderAds).
+// a origem, o /actualizar só instala o que vier assinado (WonderAds).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,8 @@ export const PAGINA = `https://github.com/${REPOSITORIO}`;
 export const RELEASES = `${PAGINA}/releases`;
 const API = (process.env.KIT_GITHUB_API || 'https://api.github.com').replace(/\/+$/, '');
 const GH = process.env.KIT_GH || 'gh';
-export const NOME_ZIP = /^flowzi-wonderads-kit[\w.-]*\.zip$/i;
+// Aceita o nome novo (wonderads-kit-...) e o antigo, que as versões já instaladas na equipa procuram.
+export const NOME_ZIP = /^(flowzi-)?wonderads-kit[\w.-]*\.zip$/i;
 const AGENTE = { 'User-Agent': 'flowzi-wonderads-kit' };
 
 // O gh corre sem shell. Um .mjs no KIT_GH é o gh a fingir dos testes e corre com o node.
@@ -51,7 +52,7 @@ export const maisRecente = (nova, instalada) => /^\d{4}\.\d{2}\.\d{2}/.test(nova
 const deRelease = (j, via) => {
   const tag = j.tag_name || j.tagName || '';
   const versao = versaoDaTag(tag);
-  // Só o formato exacto das versões da Flowzi: a tag é escrita por quem tem acesso ao repositório e chega ao Claude.
+  // Só o formato exacto das versões da WonderAds: a tag é escrita por quem tem acesso ao repositório e chega ao Claude.
   if (!/^\d{4}\.\d{2}\.\d{2}\.\d{4}(-[0-9a-z]{1,40})?$/.test(versao)) return { falha: 'sem-versao' };
   const a = (j.assets || []).find((x) => NOME_ZIP.test(x.name || ''));
   return { tag, versao, notas: String(j.body || ''), via, anexo: a ? { nome: a.name, url: a.browser_download_url || a.url } : null };
