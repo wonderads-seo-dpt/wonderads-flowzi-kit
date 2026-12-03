@@ -1,46 +1,103 @@
 # Kit WonderAds
 
-O kit do Claude Code com que a equipa da WonderAds faz páginas e artigos em WordPress (Elementor ou blocos), lojas Shopify, sites em código no GitHub e, com `/plataforma`, noutras plataformas. Traz as regras da agência, as skills, os scripts e um WordPress de treino. Este repositório é o sítio oficial do kit. Cada versão sai aqui, assinada pela WonderAds, e é aqui que se propõem melhorias.
+O kit do Claude Code com que a equipa da WonderAds faz páginas e artigos em WordPress (Elementor ou blocos), lojas Shopify, sites em código no GitHub e, com `/plataforma`, noutras plataformas. Traz as regras da agência, as skills, os scripts e um WordPress de treino.
 
-## Instalar
+<p align="center">
+  <a href="https://claude.ai/artifact/GdgJR6a4fD7rtQ7iMTd71f"><b>👉 Abrir o guia de instalação passo a passo</b></a><br>
+  <sub>Escolhem Windows ou Mac, primeira vez ou versão antiga, e copiam os comandos. O mesmo guia vem dentro do zip: <code>COMECE-AQUI.html</code>.</sub>
+</p>
 
-1. Em [Releases](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/releases), abrir a versão de cima e descarregar o `flowzi-wonderads-kit-<versão>.zip`, em Assets. (O nome técnico do zip fica assim, para as instalações antigas o encontrarem.)
-2. Extrair para a pasta pessoal (`C:\Users\<nome>` ou `~`). Nunca no OneDrive nem no iCloud.
-3. Abrir **`COMECE-AQUI.html`** (duplo clique). Pergunta se é Windows ou Mac e se é a primeira vez ou se já há uma versão antiga, e mostra os passos com os comandos prontos a copiar.
+---
 
-Resumo: o instalador da pasta `instalar/` instala o que falta (Git, Node.js, Claude Code, VS Code) e, se houver uma pasta antiga do kit, traz os clientes dela. Depois abre-se a pasta no VS Code, escreve-se `claude` e `/comecar`.
+## 1 · Descarregar
+
+Em **[Releases](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/releases/latest)**, na secção **Assets**, descarregar o `flowzi-wonderads-kit-<versão>.zip`.
+
+Extrair para a **pasta pessoal** (`C:\Users\<nome>` no Windows, a pasta com o vosso nome no Mac). Nunca no OneDrive nem no iCloud.
+
+## 2 · Instalar
+
+<details open>
+<summary><b>Windows</b></summary>
+
+1. Abrir a pasta do kit e, dentro dela, a pasta **`instalar`**.
+2. Clicar na **barra de endereço** do Explorador (onde aparece o caminho), apagar o que lá está, colar isto e carregar em **Enter**:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File instalar-windows.ps1
+   ```
+
+3. O instalador vê o que falta e instala só isso: Git, Node.js, Claude Code e, se quiserem, o VS Code. Se o Windows pedir autorização, digam que sim.
+4. À pergunta **«Já tinha o kit noutra pasta?»**, responder `n` (ou `s`, se vierem de uma versão antiga: ver abaixo).
+5. No fim, a verificação deve dizer **Tudo pronto**.
+
+</details>
+
+<details>
+<summary><b>Mac</b></summary>
+
+1. Abrir o **Terminal** (Cmd + espaço, escrever Terminal, Enter).
+2. Escrever `bash ` (com um espaço no fim), **arrastar** para a janela o ficheiro `instalar/instalar-mac.command` do kit e carregar em **Enter**.
+3. O instalador vê o que falta e instala só isso: ferramentas da Apple com o Git, Node.js, Claude Code e, se quiserem, o VS Code. Se pedir a password do Mac, ela não aparece enquanto se escreve (é normal).
+4. À pergunta **«Já tinha o kit noutra pasta?»**, responder `n` (ou `s`, se vierem de uma versão antiga: ver abaixo).
+5. No fim, a verificação deve dizer **Tudo pronto**.
+
+</details>
+
+## 3 · Começar
+
+1. Abrir o **VS Code** → **File → Open Folder** → a pasta do kit.
+2. **Terminal → New Terminal** e escrever:
+
+   ```
+   claude
+   ```
+
+   Na primeira vez abre-se o browser para entrar com a conta da WonderAds.
+3. Dentro do Claude, escrever:
+
+   ```
+   /comecar
+   ```
+
+   O Claude confirma o computador, explica a pasta e pergunta onde querem trabalhar.
+
+---
 
 ## Já tenho uma versão antiga
 
-- **Se o `/actualizar` funcionar:** no Claude, `/actualizar`. Os clientes ficam como estão.
-- **Se não funcionar** (versões muito antigas): instalar a versão nova **numa pasta ao lado** e, quando o instalador perguntar «Já tinha o kit noutra pasta?», arrastar a pasta antiga. Ele copia os clientes, o cliente activo, a chave da Pixabay e as skills de clientes. A pasta antiga não muda. Sem o instalador: na pasta nova, `node scripts/migrar.mjs "<pasta antiga>"`.
+**Se o `/actualizar` funcionar**, basta escrever no Claude:
 
-> **Versão 2026.10.30 ou anterior:** essas versões não conhecem a assinatura da WonderAds e o `/actualizar` recusa. Usar o caminho «pasta ao lado».
+```
+/actualizar
+```
 
-## Níveis de acesso
+Os clientes ficam como estão.
 
-| | Equipa (o normal) | Gestor |
-|---|---|---|
-| Rascunhos, páginas escondidas na Shopify, Pull Requests no GitHub | sim | sim |
-| Alterar páginas publicadas, publicar e despublicar (WordPress e Shopify) | não | sim |
-| Mudar o kit | não | sim |
-| Apagar no WordPress, merge no GitHub, ver passwords dos clientes | ninguém | ninguém |
+**Se não funcionar** (versões de 30/10/2026 ou anteriores):
 
-O nível gestor é uma credencial assinada pela WonderAds e presa a um computador. Para a pedir: `node scripts/nivel.mjs --identificador` e enviar o código a um gestor.
+1. Descarregar e extrair a versão nova **numa pasta ao lado**, com outro nome (por exemplo `kit-wonderads-novo`). Não apagar a antiga.
+2. Correr o instalador (passo 2) e, à pergunta **«Já tinha o kit noutra pasta?»**, responder `s` e **arrastar a pasta antiga** para a janela.
+3. Abrir a pasta nova no VS Code, `claude`, e `/cliente`: devem aparecer todos os clientes.
+
+O instalador copia só o que é vosso: a pasta `clientes`, o cliente activo, a chave da Pixabay e as skills próprias de clientes. A pasta antiga não muda. Sem o instalador, dentro da pasta nova:
+
+```
+node scripts/migrar.mjs "CAMINHO-DA-PASTA-ANTIGA"
+```
+
+## Se algo correr mal
+
+No Claude, escrever `/comecar`: a verificação diz o que está mal e o que fazer. Os erros mais comuns do Windows estão no `LEIA-ME.md`, dentro do kit.
+
+---
 
 ## Propor melhorias
 
-Um script que poupa tempo, uma skill que serve vários clientes, uma regra que evita um erro: no Claude, `/contribuir`. O Claude escreve convosco a proposta e faz um zip sem passwords nem nada dos clientes, que se envia a um gestor. Uma ideia sem ficheiros também conta: abrir uma [Issue](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/issues/new?template=proposta.md).
+No Claude, `/contribuir`: o Claude escreve convosco a proposta e faz um zip sem passwords nem nada dos clientes, que se envia a um gestor. Uma ideia sem ficheiros também conta: abrir uma [Issue](https://github.com/wonderads-seo-dpt/wonderads-flowzi-kit/issues/new?template=proposta.md).
 
-A WonderAds revê, testa em Windows e em Mac e, se entrar, sai numa versão nova assinada. Todos a recebem com `/actualizar`.
-
-## Regras
+## Regras deste repositório
 
 - Nunca pôr aqui `.env`, passwords de aplicação, chaves (Shopify, Pixabay, GitHub) nem tokens.
 - Nunca pôr dados de clientes: páginas, textos, fotografias, nomes, endereços de staging.
-- O `main` é sempre igual à última versão assinada: depois de juntar alterações, publica-se logo uma versão com `node scripts/assinar.mjs` (só no computador que tem a chave).
-- `MANIFESTO.json`, `ASSINATURA` e `VERSAO` são a assinatura da versão. Não se alteram à mão.
-
-## O que há neste repositório
-
-O `main` tem o kit tal como sai no zip, mais o que só existe aqui: este `README.md`, os modelos em `.github/` e o `.gitattributes`.
+- O `main` é sempre igual à última versão assinada. `MANIFESTO.json`, `ASSINATURA` e `VERSAO` são a assinatura da versão e não se alteram à mão.
