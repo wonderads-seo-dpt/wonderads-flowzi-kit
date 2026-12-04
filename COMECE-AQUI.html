@@ -76,12 +76,15 @@ h2 { font-family: var(--display); font-size: 1.35rem; margin: 0; line-height: 1.
 .conteudo { display: grid; gap: 12px; min-width: 0; }
 .conteudo p { margin: 0; }
 .conteudo ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.conteudo > *, .conteudo li { min-width: 0; }
+.conteudo ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.conteudo ol > li > .term { margin-block: 8px; }
 kbd, code.c { font-family: var(--mono); font-size: .86em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 .term { background: var(--term-bg); border-radius: 12px; overflow: hidden; min-width: 0; }
 .term .topo { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; color: var(--term-dim); font-size: .78rem; gap: 10px; }
 .term .topo span { display: inline-flex; gap: 6px; align-items: center; }
 .term .topo i { width: 9px; height: 9px; border-radius: 50%; background: #3b4266; display: inline-block; }
-.term pre { margin: 0; padding: 4px 16px 16px; color: var(--term-fg); font-family: var(--mono); font-size: .92rem; overflow-x: auto; white-space: pre; }
+.term pre { margin: 0; padding: 4px 16px 16px; color: var(--term-fg); font-family: var(--mono); font-size: .92rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .term pre b { color: var(--term-prompt); font-weight: 500; user-select: none; }
 .copiar { font: inherit; font-size: .82rem; font-weight: 600; border: 0; border-radius: 8px; padding: 6px 12px; background: var(--accent); color: var(--accent-fg); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 .copiar.ok { background: var(--ok); color: #fff; }
@@ -91,6 +94,23 @@ kbd, code.c { font-family: var(--mono); font-size: .86em; background: var(--surf
 details { border-top: 1px dashed var(--line); padding-top: 10px; }
 summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--muted); }
 details[open] summary { margin-bottom: 8px; }
+.objectivo { font-size: 1rem; }
+.objectivo strong { color: var(--accent); }
+.precisa { color: var(--muted); font-size: .93rem; border-left: 3px solid var(--line); padding: 2px 0 2px 12px; }
+.precisa.saltado { background: var(--warn-bg); color: var(--warn-fg); border-radius: 10px; padding: 10px 14px; border-left: 4px solid currentColor; }
+.precisa .alerta { display: none; }
+.precisa.saltado .alerta { display: inline; }
+.pronto .nota { margin: 0; font-size: .9rem; color: var(--muted); }
+.espera { background: var(--warn-bg); color: var(--warn-fg); border-radius: 10px; padding: 12px 14px; font-size: .95rem; border: 2px solid currentColor; }
+.pronto { border: 2px solid var(--ok); background: var(--ok-soft); border-radius: 12px; padding: 12px 16px; display: grid; gap: 8px; }
+.pronto .titulo { font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ok); }
+.pronto ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.pronto li { padding-left: 26px; position: relative; }
+.pronto li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--ok); color: #fff; font-size: .72rem; font-weight: 700; display: grid; place-items: center; }
+.pronto .marcar { color: var(--fg); border-top: 1px dashed color-mix(in srgb, var(--ok) 40%, transparent); padding-top: 8px; }
+.passo.actual { border: 2px solid var(--accent); box-shadow: 0 10px 28px -18px var(--accent); }
+.agora { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--accent); color: var(--accent-fg); border-radius: 99px; padding: 2px 10px; }
+.cab .direita { display: inline-flex; gap: 8px; align-items: center; }
 .marcar { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; cursor: pointer; color: var(--muted); user-select: none; }
 .marcar input { width: 18px; height: 18px; accent-color: var(--ok); }
 .campo { display: grid; gap: 6px; }
@@ -115,6 +135,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     <span class="marca">Kit WonderAds</span>
     <h1>Instalar o kit, passo a passo</h1>
     <p>Escolham o computador e a situação. Aparecem só os passos que vos tocam, com os comandos prontos a copiar. Na primeira vez são uns 15 minutos.</p>
+    <p><strong>Um passo de cada vez:</strong> cada passo precisa do anterior acabado. Só avancem quando estiver certo o que diz a caixa verde <strong>«Está feito quando»</strong>.</p>
   </div>
 </header>
 
@@ -188,6 +209,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ICON_COPIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 8V4.5A1.5 1.5 0 0 1 9.5 3h10A1.5 1.5 0 0 1 21 4.5v10a1.5 1.5 0 0 1-1.5 1.5H16v3.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 19.5v-10A1.5 1.5 0 0 1 4.5 8zm2 0h4.5A1.5 1.5 0 0 1 16 9.5V14h3V5h-9zM5 10v9h9v-9z"/></svg>';
   const term = (onde, prompt, cmd, id = '') => `<div class="term"><div class="topo"><span><i></i><i></i><i></i> ${esc(onde)}</span><button type="button" class="copiar" data-copia="${esc(cmd)}" ${id ? `id="${id}-btn"` : ''}>${ICON_COPIAR}Copiar</button></div><pre${id ? ` id="${id}"` : ''}><b>${esc(prompt)} </b>${esc(cmd)}</pre></div>`;
+  // «claude» não é reconhecido: procura a pasta onde ficou o claude e junta-a ao caminho (como os instaladores).
+  const CMD_CAMINHO_WIN = "$p = \"$env:USERPROFILE\\.local\\bin\",\"$env:LOCALAPPDATA\\Microsoft\\WinGet\\Links\",\"$env:APPDATA\\npm\" | ? { (Test-Path \"$_\\claude.exe\") -or (Test-Path \"$_\\claude.cmd\") } | select -First 1; if ($p) { $c = [Environment]::GetEnvironmentVariable('PATH','User'); if (($c -split ';') -notcontains $p) { [Environment]::SetEnvironmentVariable('PATH', \"$c;$p\", 'User') }; \"Claude em ${p}: fechar o VS Code por completo e voltar a abrir\" } else { 'O Claude Code não está instalado: instalar primeiro (passo seguinte)' }";
+  const CMD_CAMINHO_MAC = "for d in ~/.local/bin ~/.claude/local /opt/homebrew/bin /usr/local/bin ~/.npm-global/bin; do [ -x \"$d/claude\" ] && break; d=; done; if [ -n \"$d\" ]; then grep -qsF \"$d\" ~/.zshrc || echo \"export PATH=\\\"$d:\\$PATH\\\"\" >> ~/.zshrc; echo \"Claude em $d: fechar o VS Code (Cmd+Q) e voltar a abrir\"; else echo \"O Claude Code não está instalado: instalar primeiro (passo seguinte)\"; fi";
   const se = (titulo, html) => `<details><summary>${titulo}</summary><div class="conteudo">${html}</div></details>`;
 
   // Onde se está a trabalhar em cada passo: a etiqueta aparece no topo do cartão.
@@ -206,32 +230,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     const win = so === 'windows';
     const pasta = nova ? 'kit' : 'nova';
     const L = [];
-    if (!nova) L.push({ t: 'Tentar primeiro o /actualizar', min: '3 min', onde: 'antiga', h: `
+    if (!nova) L.push({ t: 'Tentar primeiro o /actualizar', min: '3 min', onde: 'antiga',
+      obj: 'ver se a versão que já têm se actualiza sozinha, sem mudar de pasta. Se sim, acabou aqui.',
+      pronto: ['Apareceu <strong>«Kit actualizado»</strong> e o <code class="c">/cliente</code> mostra os clientes: <strong>acabou, não há mais passos.</strong>', 'Ou deu erro: então está feito na mesma, e segue-se para o passo 2.'], h: `
       <p>Pode ser que a vossa versão já se actualize sozinha. Abrir o <strong>VS Code</strong> → <strong>File → Open Folder</strong> → a pasta do kit <strong>que já tinham</strong>. Depois <strong>Terminal → New Terminal</strong>, escrever <code class="c">claude</code> e, dentro do Claude:</p>
       ${term('Claude, na pasta antiga', '>', '/actualizar')}
       <ul>
         <li><strong>Disse «Kit actualizado»?</strong> Está feito: sair do Claude (<code class="c">/exit</code>), voltar a entrar e confirmar com <code class="c">/cliente</code>. <strong>Não é preciso fazer os passos seguintes.</strong></li>
         <li><strong>Deu erro</strong> (por exemplo «A assinatura não é da Flowzi», «não encontrei nenhum zip» ou «/actualizar não existe»)? A versão é antiga demais. Seguir para o passo 2: a versão nova fica numa pasta ao lado e os clientes passam para lá.</li>
       </ul>` });
-    L.push({ t: 'Descarregar o kit', min: '2 min', onde: 'net', h: `
+    L.push({ t: 'Descarregar o kit', min: '2 min', onde: 'net',
+      obj: 'ter no computador o zip com a versão nova do kit.',
+      precisa: nova ? '' : 'o /actualizar do passo 1 tem de ter dado erro. Se disse «Kit actualizado», não continuem.',
+      pronto: ['O ficheiro <code class="c">…wonderads-kit-&lt;versão&gt;.zip</code> está na pasta de transferências.', 'Já acabou de descarregar: no browser não há barra de progresso nem «A transferir».'], h: `
       <p>Abrir a <a href="${REL}" target="_blank" rel="noopener">última versão do kit no GitHub</a> e, em <strong>Assets</strong>, descarregar o ficheiro <code class="c">…wonderads-kit-&lt;versão&gt;.zip</code>. Também serve o zip que a WonderAds vos enviou.</p>
       <p>O zip fica em ${TRANSF(win)}.</p>
       ${nova ? '' : '<div class="aviso"><strong>Não apaguem nem substituam a pasta antiga.</strong> A nova fica ao lado; a antiga é a vossa cópia de segurança até ao fim.</div>'}
       ${se('A página do GitHub não abre?', '<p>O repositório pode ser privado. Pedir o zip a um gestor, por WhatsApp ou email.</p>')}` });
-    L.push({ t: 'Extrair a pasta', min: '1 min', onde: 'transf', h: win ? `
+    L.push({ t: 'Extrair a pasta', min: '1 min', onde: 'transf',
+      obj: `pôr a pasta do kit no sítio certo: a vossa pasta pessoal, fora do ${win ? 'OneDrive' : 'iCloud'}.`,
+      precisa: 'o zip do passo anterior, descarregado até ao fim. Um zip a meio dá uma pasta com ficheiros em falta.',
+      pronto: [win ? 'Existe a pasta <code class="c">C:\\Users\\&lt;nome&gt;\\&lt;pasta do kit&gt;</code>, sem OneDrive no caminho.' : 'A pasta do kit está na vossa pasta pessoal (no Finder, <strong>Ir → Pessoal</strong>), fora do iCloud.', 'Ao abri-la vêem-se o <code class="c">CLAUDE.md</code> e a pasta <code class="c">instalar</code>. Se lá dentro houver outra pasta com o mesmo nome, a certa é a de dentro.'], h: win ? `
       <p>Na pasta de transferências, botão direito no zip → <strong>Extrair tudo…</strong> → <strong>Procurar</strong> → escolher a vossa pasta pessoal (<code class="c">C:\\Users\\&lt;nome&gt;</code>) → <strong>Extrair</strong>.</p>
       ${nova ? '' : '<p>Se o Windows avisar que a pasta já existe, é a antiga: <strong>escolham outro nome</strong> para a nova, por exemplo <code class="c">kit-wonderads-novo</code>. A partir daqui, «pasta nova» é esta.</p>'}
       <div class="dica">Nunca no OneDrive nem no Ambiente de trabalho sincronizado: o OneDrive estraga as ligações aos clientes.</div>` : `
       <p>Na pasta de transferências, duplo clique no zip. Arrastar a pasta que aparece para a vossa pasta pessoal (no Finder, menu <strong>Ir → Pessoal</strong>).</p>
       ${nova ? '' : '<p>Se já houver uma pasta com o mesmo nome, é a antiga: <strong>mudem o nome da nova</strong>, por exemplo para <code class="c">kit-wonderads-novo</code>. A partir daqui, «pasta nova» é esta.</p>'}
       <div class="dica">Nunca no iCloud Drive nem nas pastas Secretária ou Documentos sincronizadas com o iCloud.</div>` });
-    L.push({ t: 'Correr o instalador', min: '5 a 10 min', onde: pasta, h: (win ? `
+    L.push({ t: 'Correr o instalador', min: '5 a 10 min', onde: pasta,
+      obj: 'instalar os programas de que o kit precisa: Git, Node.js, Claude Code e o VS Code.',
+      precisa: 'a pasta extraída no passo anterior, com a pasta <strong>instalar</strong> lá dentro.',
+      pronto: [`${win ? 'A janela azul' : 'O Terminal'} mostra <strong>«Tudo pronto»</strong> e, por baixo, «Próximo passo» e «Enter para fechar».`, ], nota: 'Se em vez disso disser «problemas a resolver»: resolver pela ordem e correr o instalador outra vez. Não avancem com problemas por resolver.', h: `
+      <div class="espera"><strong>Não avancem enquanto ${win ? 'a janela azul' : 'o Terminal'} estiver a trabalhar.</strong> Pode demorar 10 minutos e parecer parado. Se abrirem o VS Code antes de acabar, o comando <code class="c">claude</code> não vai ser reconhecido no passo seguinte.</div>` + (win ? `
       <p>Abrir a pasta ${nova ? 'do kit' : '<strong>nova</strong>'} e, dentro dela, a pasta <strong>instalar</strong>. Clicar na <strong>barra de endereço</strong> do Explorador (onde aparece o caminho), apagar o que lá está, colar isto e carregar em <kbd>Enter</kbd>:</p>
       ${term('Barra de endereço do Explorador, na pasta instalar', '›', 'powershell -ExecutionPolicy Bypass -File instalar-windows.ps1')}
+      <div class="dica"><strong>Em que pasta?</strong> Na pasta <strong>instalar</strong> que está dentro da pasta do kit que ${nova ? 'puseram' : 'extraíram'} em <code class="c">C:\Users\&lt;nome&gt;</code> no passo anterior. Não a das Transferências nem a de dentro do zip: o instalador avisa e pára se for uma dessas.</div>
       <p>Abre-se uma janela azul que vê o que falta e instala só isso: Git, Node.js, Claude Code e, se quiserem, o VS Code. Se o Windows pedir autorização, digam que sim.</p>` : `
       <p>Abrir o <strong>Terminal</strong> (<kbd>Cmd</kbd> + <kbd>espaço</kbd>, escrever Terminal, <kbd>Enter</kbd>). Copiar isto e colar no Terminal, <strong>sem</strong> carregar em Enter ainda:</p>
       ${term('Terminal', '$', 'bash ')}
-      <p>Depois arrastar para a janela do Terminal o ficheiro <strong>instalar-mac.command</strong>, que está na pasta <strong>instalar</strong> da pasta ${nova ? 'do kit' : '<strong>nova</strong>'}, e carregar em <kbd>Enter</kbd>. O instalador vê o que falta e instala só isso: ferramentas da Apple com o Git, Node.js, Claude Code e, se quiserem, o VS Code. Se pedir a password do Mac, ela não aparece enquanto se escreve (é normal).</p>`) + `
+      <p>Depois arrastar para a janela do Terminal o ficheiro <strong>instalar-mac.command</strong>, que está na pasta <strong>instalar</strong> da pasta ${nova ? 'do kit' : '<strong>nova</strong>'}, e carregar em <kbd>Enter</kbd>.</p>
+      <div class="dica"><strong>Em que pasta?</strong> O Terminal pode estar em qualquer pasta: ao arrastar o ficheiro, o Mac escreve o caminho todo. O que conta é <strong>de onde se arrasta</strong>: o <strong>instalar-mac.command</strong> da pasta do kit que já está na vossa pasta pessoal (passo anterior), não o das Transferências. No Finder: <strong>Ir → Pessoal</strong> → pasta do kit → <strong>instalar</strong>. O instalador avisa e pára se vier das Transferências.</div>
+      <p>O instalador vê o que falta e instala só isso: ferramentas da Apple com o Git, Node.js, Claude Code e, se quiserem, o VS Code. Se pedir a password do Mac, ela não aparece enquanto se escreve (é normal).</p>`) + `
       <p><strong>Perguntas que o instalador faz:</strong></p>
       <ul>
         <li>«Instalar o VS Code?»: <code class="c">s</code>, se ainda não o tiverem.</li>
@@ -246,21 +285,58 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
       </div></details>`}
       ${se('Correu mal?', win ? `<ul>
         <li><strong>«winget não é reconhecido»:</strong> abrir a Microsoft Store, procurar <em>App Installer</em>, instalar e correr outra vez.</li>
-        <li><strong>A janela abre e fecha logo:</strong> abrir o PowerShell (tecla Windows, PowerShell), escrever <code class="c">powershell -ExecutionPolicy Bypass -File </code>, arrastar o ficheiro <em>instalar-windows.ps1</em> para a janela e <kbd>Enter</kbd>.</li>
-        <li><strong>A pasta está no OneDrive:</strong> mover a pasta do kit para <code class="c">C:\\Users\\&lt;nome&gt;</code> e repetir.</li></ul>` : `<ul>
+        <li><strong>A janela abre e fecha logo:</strong> abrir o PowerShell (tecla Windows, PowerShell), escrever <code class="c">powershell -ExecutionPolicy Bypass -File </code>, arrastar o ficheiro <em>instalar-windows.ps1</em> para a janela e <kbd>Enter</kbd>. Aqui o PowerShell pode estar em qualquer pasta: o que conta é arrastar o ficheiro da pasta do kit em <code class="c">C:\Users\&lt;nome&gt;</code>.</li>
+        <li><strong>A pasta está no OneDrive:</strong> mover a pasta do kit para <code class="c">C:\\Users\\&lt;nome&gt;</code> e repetir.</li></ul>
+        <p><strong>Erros de permissão</strong></p><ul>
+        <li><strong>«a execução de scripts está desactivada»</strong> (<em>running scripts is disabled</em>): abriram o ficheiro com duplo clique. Usar o comando da barra de endereço deste passo, que traz a autorização.</li>
+        <li><strong>O Windows pediu autorização e disseram «Não»:</strong> correr outra vez e dizer «Sim».</li>
+        <li><strong>Pede uma password de administrador que não têm:</strong> é um computador da empresa. Pedir à informática para instalar o Git, o Node.js e o VS Code. O Claude Code instala-se sem administrador.</li>
+        <li><strong>«está a correr como …, mas quem está no computador é …»:</strong> correram com «Executar como administrador» e outra conta. Correr outra vez sem isso.</li>
+        <li><strong>«Acesso negado»</strong> (<em>Access is denied</em>) ou <strong>«não consigo escrever na pasta do kit»</strong>: fechar o VS Code e todas as janelas do Claude, confirmar que a pasta está em <code class="c">C:\\Users\\&lt;nome&gt;</code> e correr outra vez. O instalador diz o que fazer a seguir.</li>
+        <li><strong>O antivírus avisou ou apagou o <code class="c">claude.exe</code>:</strong> Segurança do Windows → Protecção contra vírus e ameaças → Histórico de protecção → Permitir, e correr outra vez.</li></ul>` : `<ul>
         <li><strong>«No such file»:</strong> faltou o espaço depois de <code class="c">bash</code>, ou o ficheiro não foi arrastado. Repetir.</li>
         <li><strong>Pede para instalar as ferramentas da Apple:</strong> carregar em Instalar, esperar que acabe e carregar em <kbd>Enter</kbd> no Terminal.</li>
-        <li><strong>A pasta está no iCloud:</strong> mover a pasta do kit para a pasta pessoal e repetir.</li></ul>`)}` });
-    L.push({ t: 'Abrir no VS Code e entrar no Claude', min: '2 min', onde: pasta, h: `
+        <li><strong>A pasta está no iCloud:</strong> mover a pasta do kit para a pasta pessoal e repetir.</li></ul>
+        <p><strong>Erros de permissão</strong></p><ul>
+        <li><strong>«Permission denied»</strong> ou <strong>«programador não identificado»</strong> ao abrir o instalador com duplo clique: usar o <code class="c">bash</code> e arrastar o ficheiro, como neste passo.</li>
+        <li><strong>A password não aparece quando se escreve:</strong> é normal no Terminal. Escrever e carregar em <kbd>Enter</kbd>.</li>
+        <li><strong>«not in the sudoers file»</strong> ou pede a password de um administrador que não têm: a conta do Mac não é de administrador. Pedir à informática para instalar o Node.js e as ferramentas da Apple. O Claude Code instala-se sem administrador.</li>
+        <li><strong>«Operation not permitted»</strong> ou <strong>«não consigo escrever na pasta do kit»</strong>: Definições do Sistema → Privacidade e Segurança → Ficheiros e pastas (ou Acesso total ao disco) → ligar o Terminal e o Visual Studio Code. Ou mover a pasta para a pasta pessoal.</li>
+        <li><strong>«sem permissão em ~/.local»</strong> (ou <code class="c">~/.claude</code>): o instalador mostra uma linha com <code class="c">sudo chown</code>. Colá-la, escrever a password do Mac e correr o instalador outra vez.</li>
+        <li><strong>Nunca correr o instalador nem o Claude Code com <code class="c">sudo</code>:</strong> fica tudo na conta do sistema e depois dá «Permission denied».</li></ul>`)}` });
+    L.push({ t: 'Abrir no VS Code e entrar no Claude', min: '2 min', onde: pasta,
+      obj: 'abrir a pasta do kit no VS Code e entrar no Claude com a conta da WonderAds.',
+      precisa: 'o instalador do passo anterior acabado em «Tudo pronto». Se ainda estiver a correr, esperar: é a causa mais comum do «claude não é reconhecido».',
+      pronto: ['O VS Code tem aberta a pasta do kit: à esquerda vê-se o <code class="c">CLAUDE.md</code>.', 'Depois de entrar na conta, aparece no terminal a caixa de escrita do Claude (uma linha com <code class="c">&gt;</code>).'], h: `
       <p>Fechar ${win ? 'a janela azul' : 'o Terminal'}${nova ? '' : ' e, se estiver aberto, o VS Code com a pasta antiga'}. Abrir o <strong>VS Code</strong> → <strong>File → Open Folder</strong> → a pasta ${nova ? 'do kit' : '<strong>NOVA</strong> (a que extraíram no passo 3, não a antiga)'}. Depois <strong>Terminal → New Terminal</strong> e escrever:</p>
       ${term(nova ? 'Terminal do VS Code' : 'Terminal do VS Code, na pasta NOVA', '$', 'claude')}
       <p>Na primeira vez abre-se o browser para entrarem com a conta da WonderAds.</p>
-      ${se('«claude» não é reconhecido?', `<p>Fechar o VS Code por completo (todas as janelas) e voltar a abrir: o terminal só vê os programas novos depois disso. ${win ? 'Se continuar, ver «Windows: quando o claude não funciona» no LEIA-ME.' : ''}</p>`)}` });
-    L.push(nova ? { t: 'Começar', min: '5 min', onde: 'kit', h: `
+      ${se('«claude» não é reconhecido?', `<ol>
+        <li><strong>Fechar o VS Code por completo</strong> (${win ? 'todas as janelas' : '<kbd>Cmd</kbd> + <kbd>Q</kbd>'}) e voltar a abrir. O terminal só vê os programas novos depois disso; um terminal novo no mesmo VS Code não chega.</li>
+        <li>Se continuar, ${win ? 'abrir o <strong>PowerShell</strong> (tecla Windows, escrever PowerShell, <kbd>Enter</kbd>), colar isto e carregar em <kbd>Enter</kbd>. Procura onde ficou o Claude (instalador oficial, winget ou npm) e diz ao Windows, para sempre:' : 'colar isto no Terminal e carregar em <kbd>Enter</kbd>. Procura onde ficou o Claude (instalador oficial, Homebrew ou npm) e diz ao Mac, para sempre:'}
+          ${win ? term('PowerShell', '>', CMD_CAMINHO_WIN) : term('Terminal', '$', CMD_CAMINHO_MAC)}
+          Depois fechar outra vez o VS Code por completo, abrir e escrever <code class="c">claude</code>.</li>
+        <li>Se disser que não está instalado, ou se mesmo assim falhar: instalar ${win ? 'no PowerShell' : 'no Terminal'} com o comando abaixo e correr outra vez o instalador do passo anterior:
+          ${win ? term('PowerShell', '>', 'irm https://claude.ai/install.ps1 | iex') : term('Terminal', '$', 'curl -fsSL https://claude.ai/install.sh | bash')}</li>
+      </ol>${win ? '<p>Mais casos em «Windows: quando o claude não funciona», no LEIA-ME.</p>' : ''}`)}
+      ${se('Erro de permissão ou de conta?', `<ul>
+        <li><strong>O VS Code pergunta «Do you trust the authors of the files in this folder?»</strong> e o Claude pergunta se confia na pasta: escolher <strong>Yes</strong> nas duas.</li>
+        <li><strong>${win ? '«Acesso negado» ao escrever <code class="c">claude</code>, ou o antivírus avisa' : '«permission denied: claude»'}:</strong> ${win ? 'o antivírus ou uma regra da empresa está a bloquear o Claude. Segurança do Windows → Protecção contra vírus e ameaças → Histórico de protecção → Permitir; se não aparecer lá, pedir à informática.' : 'colar <code class="c">sudo chown -R "$USER" ~/.local ~/.claude</code>, escrever a password do Mac e repetir o passo anterior.'}</li>
+        <li><strong>A conta não tem acesso ao Claude Code</strong> (por exemplo «doesn't have access» ao entrar): sair (<code class="c">/logout</code>) e entrar com a conta da WonderAds. Se já for essa, pedir a um gestor que vos dê acesso.</li>
+        ${win ? '' : '<li><strong>«Operation not permitted» dentro do Claude:</strong> Definições do Sistema → Privacidade e Segurança → Ficheiros e pastas → ligar o Visual Studio Code. Depois fechar o VS Code (<kbd>Cmd</kbd> + <kbd>Q</kbd>) e voltar a abrir.</li>'}
+        <li><strong>O Claude pergunta «Do you want to proceed?»:</strong> não é um erro, é o Claude a pedir licença antes de mexer em ficheiros. Ler o que ele vai fazer e escolher «Yes». Mais em «Quando o Claude pede licença», no LEIA-ME.</li></ul>`)}` });
+    L.push(nova ? { t: 'Começar', min: '5 min', onde: 'kit',
+      obj: 'confirmar que o computador está pronto e escolher onde trabalhar.',
+      precisa: 'o Claude aberto no passo anterior, dentro da pasta do kit: o /comecar só existe lá.',
+      pronto: ['O <code class="c">/comecar</code> acabou a verificação sem problemas e perguntou onde querem trabalhar.'], h: `
       <p>Dentro do Claude, escrever:</p>
       ${term('Claude', '>', '/comecar')}
       <p>O Claude confirma o computador, explica a pasta e pergunta onde querem trabalhar: treino, staging, site real, Shopify, GitHub ou outra plataforma.</p>
-      <div class="dica"><strong>Opcional:</strong> instalar a extensão <em>Claude</em> (da Anthropic) no Chrome, com a mesma conta. Serve para sites em plataformas sem API.</div>` } : { t: 'Confirmar os clientes', min: '2 min', onde: 'nova', h: `
+      ${se('Diz que o /comecar não existe?', '<p>O Claude está aberto na pasta errada. Sair (<code class="c">/exit</code>), voltar ao passo anterior e abrir no VS Code a pasta que tem o <code class="c">CLAUDE.md</code>: se houver uma pasta dentro de outra com o mesmo nome, é a de dentro.</p>')}
+      <div class="dica"><strong>Opcional:</strong> instalar a extensão <em>Claude</em> (da Anthropic) no Chrome, com a mesma conta. Serve para sites em plataformas sem API.</div>` } : { t: 'Confirmar os clientes', min: '2 min', onde: 'nova',
+      obj: 'confirmar que os clientes passaram da pasta antiga para a nova.',
+      precisa: 'o Claude aberto na pasta NOVA (passo anterior) e os clientes copiados pelo instalador (passo 4).',
+      pronto: ['O <code class="c">/cliente</code> mostra todos os clientes que tinham na pasta antiga.'], nota: 'Se faltar algum: no passo 4, abrir «Preferem copiar os clientes com um comando?» e correr esse comando.', h: `
       <p>Dentro do Claude (na pasta <strong>nova</strong>), escrever:</p>
       ${term('Claude, na pasta NOVA', '>', '/cliente')}
       <p>Devem aparecer todos os clientes de antes. As ligações continuam a funcionar: não é preciso voltar a ligar nenhum.</p>
@@ -275,9 +351,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   const chave = () => `kit-feitos-${estado.so}-${estado.sit}`;
 
   const actualizarProgresso = () => {
-    const todos = document.querySelectorAll('.passo');
-    const feitos = document.querySelectorAll('.passo.feito').length;
-    document.getElementById('contagem').textContent = feitos === todos.length ? 'Tudo feito. Bom trabalho!' : `${feitos} de ${todos.length} passos feitos`;
+    const todos = [...document.querySelectorAll('.passo')];
+    const feitos = todos.filter((li) => li.classList.contains('feito')).length;
+    // O passo actual é o primeiro por fazer: fica destacado, com «Agora».
+    const actual = todos.findIndex((li) => !li.classList.contains('feito'));
+    todos.forEach((li, i) => {
+      li.classList.toggle('actual', i === actual);
+      li.querySelector('.agora').hidden = i !== actual;
+      const aviso = li.querySelector('.precisa');
+      // Fica amarelo quando se marca um passo como feito sem o anterior estar feito: saltou-se um passo.
+      if (aviso) aviso.classList.toggle('saltado', li.classList.contains('feito') && !todos[i - 1].classList.contains('feito'));
+    });
+    document.getElementById('contagem').textContent = feitos === todos.length ? 'Tudo feito. Bom trabalho!' : `${feitos} de ${todos.length} passos feitos · agora: passo ${actual + 1}`;
     document.getElementById('barra').style.width = `${(feitos / todos.length) * 100}%`;
   };
 
@@ -287,10 +372,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     document.getElementById('pista').innerHTML = passos(estado.so, nova).map((p, i) => `
       <li class="passo${feitos.includes(i) ? ' feito' : ''}" data-i="${i}">
         <span class="num" aria-hidden="true">${feitos.includes(i) ? '✓' : i + 1}</span>
-        <div class="cab"><h3>${i + 1}. ${p.t}</h3><span class="tempo">${p.min}</span></div>
+        <div class="cab"><h3>${i + 1}. ${p.t}</h3><span class="direita"><span class="agora" hidden>Agora</span><span class="tempo">${p.min}</span></span></div>
         ${p.onde ? `<span class="onde onde-${ONDE[p.onde].c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2h8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>${ONDE[p.onde].t}</span>` : ''}
-        <div class="conteudo">${p.h}
-          <label class="marcar"><input type="checkbox" id="feito-${i}" ${feitos.includes(i) ? 'checked' : ''}> Feito</label>
+        <div class="conteudo">
+          <p class="objectivo"><strong>Para quê:</strong> ${p.obj}</p>
+          ${i > 0 ? `<div class="precisa"><strong class="alerta">Atenção: o passo ${i} ainda não está feito. </strong><strong>Antes de começar, precisa de</strong> ${p.precisa || `o passo ${i} acabado.`}</div>` : ''}
+          ${p.h}
+          <div class="pronto">
+            <span class="titulo">Está feito quando</span>
+            <ul>${p.pronto.map((x) => `<li>${x}</li>`).join('')}</ul>
+            ${p.nota ? `<p class="nota">${p.nota}</p>` : ''}
+            <label class="marcar"><input type="checkbox" id="feito-${i}" ${feitos.includes(i) ? 'checked' : ''}> Confirmo: está feito</label>
+          </div>
         </div>
       </li>`).join('');
     document.getElementById('titulo-caminho').textContent = `${estado.so === 'mac' ? 'Mac' : 'Windows'} · ${nova ? 'primeira vez' : 'vindo de uma versão antiga'}`;

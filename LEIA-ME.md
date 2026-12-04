@@ -13,6 +13,7 @@ A pasta de trabalho da WonderAds com o Claude Code. Fica no vosso computador par
 3. **Correr o instalador**, que vê o que falta e instala só isso (Git, Node.js, Claude Code e, se quiserem, o VS Code):
    - **Windows:** abrir o PowerShell, escrever `powershell -ExecutionPolicy Bypass -File ` (com o espaço no fim), arrastar para a janela o ficheiro `instalar\instalar-windows.ps1` e carregar em Enter.
    - **Mac:** abrir o Terminal, escrever `bash ` (com o espaço no fim), arrastar para a janela o ficheiro `instalar/instalar-mac.command` e carregar em Enter.
+   - **Em que pasta?** O terminal pode estar em qualquer pasta: ao arrastar, fica escrito o caminho completo do ficheiro. O que conta é arrastá-lo da pasta do kit **já extraída para a pasta pessoal** (passo 2), não das Transferências nem de dentro do zip. O instalador avisa e pára se vier de um desses sítios.
 4. À pergunta «Já tinha o kit noutra pasta?», responder `n`. No fim, a verificação deve dizer «Tudo pronto».
 5. Abrir a pasta no VS Code (File → Open Folder), abrir um terminal (Terminal → New Terminal), escrever `claude` e depois `/comecar`.
 
@@ -123,14 +124,13 @@ claude : The term 'claude' is not recognized as the name of a cmdlet, function, 
 
 ou, num Windows em português, "O termo 'claude' não é reconhecido como nome de cmdlet...". Na Linha de comandos (CMD): "'claude' is not recognized as an internal or external command" ("não é reconhecido como um comando interno ou externo").
 
-O Claude Code está instalado, mas o Windows não sabe onde. Resolve-se assim:
+O Claude Code está instalado, mas o Windows não sabe onde. A pasta depende de como foi instalado: o instalador oficial põe-no em `C:\Users\<nome>\.local\bin`, o winget em `AppData\Local\Microsoft\WinGet\Links` e o npm em `AppData\Roaming\npm`. O instalador do kit (`instalar/instalar-windows.ps1`) procura nas três e resolve sozinho. À mão:
 
 1. Abrir o PowerShell (tecla Windows, escrever `PowerShell`, Enter).
-2. Colar estas duas linhas e carregar em Enter:
+2. Colar isto e carregar em Enter. Procura nas três pastas, diz onde encontrou o Claude e junta essa pasta ao caminho (se já lá estiver, não acrescenta nada):
 
 ```
-$caminho = [Environment]::GetEnvironmentVariable('PATH', 'User')
-if ($caminho -notlike '*\.local\bin*') { [Environment]::SetEnvironmentVariable('PATH', "$caminho;$env:USERPROFILE\.local\bin", 'User') }
+$p = "$env:USERPROFILE\.local\bin","$env:LOCALAPPDATA\Microsoft\WinGet\Links","$env:APPDATA\npm" | ? { (Test-Path "$_\claude.exe") -or (Test-Path "$_\claude.cmd") } | select -First 1; if ($p) { $c = [Environment]::GetEnvironmentVariable('PATH','User'); if (($c -split ';') -notcontains $p) { [Environment]::SetEnvironmentVariable('PATH', "$c;$p", 'User') }; "Claude em ${p}: fechar o VS Code por completo e voltar a abrir" } else { 'O Claude Code não está instalado: repetir a instalação' }
 ```
 
 3. **Fechar o VS Code por completo** (todas as janelas) e todos os PowerShell. Abrir outra vez. Um terminal novo dentro do mesmo VS Code não chega, porque o VS Code só lê o caminho quando abre.
@@ -142,7 +142,7 @@ Para desenrascar só naquela janela, sem fechar nada, este comando também funci
 $env:Path += ";$env:USERPROFILE\.local\bin"
 ```
 
-Se continuar a falhar, o Claude Code não chegou a instalar: repetir o passo 4 da instalação.
+Se disser que não está instalado, ou se continuar a falhar, repetir o passo 4 da instalação (o instalador oficial põe-no sempre em `.localin`). Se foi instalado pelo npm, ver também o erro 4.
 
 **2. Colou-se o comando de instalação do Mac**
 
@@ -194,6 +194,40 @@ Voltar ao terminal e carregar em `c`: copia o link de entrada. Colá-lo no brows
 | Aviso da Firewall do Windows sobre o Node.js | Pode-se carregar em Cancelar. O WordPress de treino só é usado neste computador |
 | Um script do kit dá erro | Se a mensagem disser o que fazer, fazer isso. Se não, enviar o erro completo à WonderAds |
 
+## Erros de permissão (Windows e Mac)
+
+Os instaladores apanham a maior parte destes casos e dizem o que fazer. Para os outros, a mensagem e a solução:
+
+**Windows**
+
+| O que aparece | O que fazer |
+|---|---|
+| "running scripts is disabled on this system" / "a execução de scripts está desactivada" | O instalador foi aberto com duplo clique. Usar o comando com `-ExecutionPolicy Bypass` (está no topo do instalador e no COMECE-AQUI) |
+| O Windows pede autorização e disse-se "Não" | Correr o instalador outra vez e dizer "Sim" |
+| Pede uma password de administrador que não se tem | Computador da empresa. Pedir à informática para instalar o Git, o Node.js e o VS Code. O Claude Code não precisa de administrador |
+| "está a correr como X, mas quem está no computador é Y" | Correu-se com "Executar como administrador" e outra conta: o Claude ficava na conta errada. Correr sem isso |
+| "Access is denied" / "Acesso negado" | Fechar o VS Code e todas as janelas do Claude (um programa aberto não deixa ser substituído) e correr outra vez. Confirmar que a pasta do kit está em `C:\Users\<nome>`, não no OneDrive, em Program Files ou num disco de rede |
+| "não consigo escrever na pasta do kit" | Mover a pasta para `C:\Users\<nome>`. Se já lá estiver, é a protecção contra ransomware: Segurança do Windows → Protecção contra vírus e ameaças → Gerir a protecção contra ransomware → Permitir uma aplicação: PowerShell e Node.js |
+| "being used by another process" / "está a ser utilizado por outro processo" | Fechar o VS Code e todas as janelas do Claude e correr outra vez |
+| O antivírus avisa, ou o `claude.exe` desaparece | Segurança do Windows → Protecção contra vírus e ameaças → Histórico de protecção → Permitir. Depois correr o instalador outra vez |
+| "o Windows não deixou gravar o caminho" | Regra da empresa. Pedir à informática para acrescentar `C:\Users\<nome>\.local\bin` à variável PATH do utilizador. Até lá, em cada terminal: `$env:Path += ";$env:USERPROFILE\.local\bin"` |
+| `EPERM` ou `EBUSY` num script do kit | Um ficheiro está aberto noutro programa, ou a pasta está no OneDrive. Fechar o programa ou mover a pasta e repetir |
+
+**Mac**
+
+| O que aparece | O que fazer |
+|---|---|
+| "Permission denied" ou "programador não identificado" ao abrir o instalador | Não usar o duplo clique: no Terminal, `bash ` (com espaço), arrastar o ficheiro e Enter |
+| A password não aparece quando se escreve | É normal. Escrever e carregar em Enter |
+| "is not in the sudoers file" ou pede a password de um administrador | A conta não é de administrador. Pedir à informática para instalar o Node.js e as ferramentas da Apple. O Claude Code não precisa de administrador |
+| "Operation not permitted" | Definições do Sistema → Privacidade e Segurança → Ficheiros e pastas (ou Acesso total ao disco) → ligar o Terminal e o Visual Studio Code. Ou mover a pasta do kit para a pasta pessoal |
+| "Permission denied" em `~/.local`, `~/.claude` ou no `~/.zshrc` | Alguém instalou com `sudo` e essas pastas ficaram do sistema. Colar `sudo chown -R "$USER" ~/.local ~/.claude ~/.zshrc`, escrever a password e correr o instalador outra vez |
+| "EACCES" ao usar `npm install -g` | Não instalar o Claude Code pelo npm: usar o instalador oficial (`curl -fsSL https://claude.ai/install.sh \| bash`) |
+
+**Nos dois:** nunca correr o instalador nem o Claude Code como administrador (`sudo` no Mac, "Executar como administrador" no Windows). Fica instalado na conta errada e depois dá erros de permissão.
+
+**Dentro do Claude:** se a conta não tiver acesso ao Claude Code, sair com `/logout` e entrar com a conta da WonderAds; se já for essa, pedir acesso a um gestor. O "Do you want to proceed?" não é um erro: ver "Quando o Claude pede licença".
+
 ---
 
 ## Instalar no Mac, uma vez por computador
@@ -207,6 +241,14 @@ curl -fsSL https://claude.ai/install.sh | bash
 ```
 
 Fechar o Terminal (`Cmd+Q`), abrir outro e escrever `claude --version`: tem de aparecer um número.
+
+**Se aparecer `command not found: claude`:** o Claude Code está instalado, mas o Mac não sabe onde. A pasta depende de como foi instalado: `~/.local/bin` (instalador oficial), `~/.claude/local` (instalador antigo), `/opt/homebrew/bin` ou `/usr/local/bin` (Homebrew) ou `~/.npm-global/bin` (npm). Colar isto e carregar em Enter: procura nessas pastas, diz onde encontrou o Claude e junta essa pasta ao caminho (se já lá estiver, não acrescenta nada):
+
+```
+for d in ~/.local/bin ~/.claude/local /opt/homebrew/bin /usr/local/bin ~/.npm-global/bin; do [ -x "$d/claude" ] && break; d=; done; if [ -n "$d" ]; then grep -qsF "$d" ~/.zshrc || echo "export PATH=\"$d:\$PATH\"" >> ~/.zshrc; echo "Claude em $d: fechar o VS Code (Cmd+Q) e voltar a abrir"; else echo "O Claude Code não está instalado: repetir a instalação"; fi
+```
+
+Fechar o Terminal e o VS Code por completo (`Cmd+Q`), abrir outra vez e repetir `claude --version`. Se disser que não está instalado, ou se continuar a falhar, repetir o passo 2. O instalador do kit (`instalar/instalar-mac.command`) já faz isto sozinho.
 
 **3. Node.js.** Em https://nodejs.org, botão da versão LTS, abrir o ficheiro descarregado e seguir o instalador. Num Terminal novo, `node -v` tem de mostrar `v22` ou mais.
 
