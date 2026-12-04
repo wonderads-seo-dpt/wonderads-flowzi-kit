@@ -1,6 +1,6 @@
 {
   "kit": "flowzi-wonderads-kit",
-  "versao": "2026.12.04.1209-3001587",
+  "versao": "2026.12.04.1210-e971bdf",
   "ficheiros": {
     ".claude/hooks/guarda.mjs": "5640c34b3e3b0428daabb5a86d7cd2d08fffd764f8fa1812c1e4653854f2ead8",
     ".claude/settings.json": "abdda4b3b003e28459a3814d9d61008ea5e84b3de05ba89d7fdc0870800ec72e",
@@ -82,8 +82,8 @@
     "CLAUDE.md": "f1ffa6589009f9b2b7ca243ab468515a5711ac8a1134cae1c478356e2ab38631",
     "COMECE-AQUI.html": "ab0b4506e58acbaadf1b4ac57fed20ffd58e74b577ddf33d9c4ddaeca3ebc869",
     "LEIA-ME.md": "5409334e4ee05e249b16620db12a076124b5a14ae7915147a2c1b1690f2231ab",
-    "NOVIDADES.md": "7f8c8d0170a34031eeda3163fbb0d1e2d336caa1c2844676df8fd511ace5157a",
-    "VERSAO": "e54cc1f37ddf2ac7a60fd8296ddf0ea2a7935a0e1c0e940f576157ba68bc06f6",
+    "NOVIDADES.md": "c069ad4ac62e7924c221f7ebd76232b79a3033e45482889647aee8faba65ab89",
+    "VERSAO": "5adcd43a90ff42ce64573b46517dcfc027145bb3296072294782f7af84df6b81",
     "instalar/instalar-mac.command": "9a2e66f94f812903796f73815fee6cef3c82cfbfa770421fa478a0d9216eef54",
     "instalar/instalar-windows.ps1": "e12bc1c87f834e94250163f1faaade71c3bc33e7a3ece7b1fd26442a6af6e80c",
     "plataformas/README.md": "6303cdb0a91aad49aa7f7e927dfbe404cece6607ebd781b3c57237f2142df3f2",
