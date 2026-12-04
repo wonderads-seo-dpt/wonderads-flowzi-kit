@@ -2,6 +2,12 @@
 
 O que muda em cada versão, para quem actualiza. O `/actualizar` mostra as que ainda não estão instaladas.
 
+## 2026.12.04
+
+- **«claude» não é reconhecido:** os instaladores procuram onde ficou o Claude Code (instalador oficial, winget, npm, Homebrew) e juntam essa pasta ao caminho, no Windows e no Mac. No COMECE-AQUI e no LEIA-ME há um comando pronto a copiar que faz o mesmo.
+- **Erros de permissão:** num erro, o instalador do Windows já não fecha a janela e diz o que fazer (acesso negado, ficheiro em uso, antivírus, regra da empresa). Os dois instaladores param, com uma explicação, se o kit estiver nas Transferências, dentro do zip ou numa pasta sem escrita, ou se correrem como outro administrador (Windows) ou com `sudo` (Mac). O LEIA-ME tem uma secção nova, «Erros de permissão (Windows e Mac)».
+- **Guia de instalação:** cada passo diz para quê, o que precisa do anterior e quando está feito («Está feito quando»). O passo actual fica destacado e há um aviso se se marca um passo com o anterior por fazer. Nota «Em que pasta?» no passo do instalador.
+
 ## 2026.12.03
 
 - **Kit WonderAds:** a assinatura passa a ser só da WonderAds (a da Flowzi deixa de ser aceite) e os textos passam a dizer WonderAds.
