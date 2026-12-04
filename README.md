@@ -4,6 +4,7 @@ O kit do Claude Code com que a equipa da WonderAds faz páginas e artigos em Wor
 
 <p align="center">
   <a href="https://claude.ai/artifact/GdgJR6a4fD7rtQ7iMTd71f"><b>👉 Abrir o guia de instalação passo a passo</b></a><br>
+  <sub><kbd>Ctrl</kbd> + clique (<kbd>Cmd</kbd> no Mac) para abrir num separador novo.</sub><br>
   <sub>Escolhem Windows ou Mac, primeira vez ou versão antiga, e copiam os comandos. O mesmo guia vem dentro do zip: <code>COMECE-AQUI.html</code>.</sub>
 </p>
 
